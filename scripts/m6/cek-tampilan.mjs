@@ -123,9 +123,10 @@ const AUDIT = `(() => {
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0; };
   const name = (el) => { const t = (el.getAttribute("aria-label") || el.innerText || el.value || el.placeholder || "").trim().replace(/\\s+/g, " ").slice(0, 40);
     return t || el.outerHTML.replace(/\\s+/g, " ").slice(0, 90); };
-  // 1. geser ke samping
+  // 1. geser ke samping: hanya kalau halaman benar-benar bisa digeser. Elemen yang
+  // melewati tepi tapi terpotong (overflow hidden, zoom) tidak terlihat oleh pengguna.
   const overflow = [];
-  for (const el of document.body.querySelectorAll("*")) {
+  if (document.documentElement.scrollWidth > W + 1) for (const el of document.body.querySelectorAll("*")) {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.right > W + 1 && !el.closest("[data-scroll-x], .overflow-x-auto, .overflow-auto, table")) {
