@@ -187,6 +187,11 @@ Keputusan M6:
 - Gladi lewat API Supabase (bukan SQL langsung) supaya RLS, RPC, dan login OTP ikut teruji seperti di HP asli.
 - Ikon digambar sendiri lewat script tanpa logo (kartu juga netral, sesuai jawaban pemilik ke M3).
 
+### Status deploy (23 Des 2026, disetujui pemilik)
+- **Supabase remote** proyek `QR-invitation` (ref `vphtvjkooufuawsovixt`, Singapura): migrasi 0001, 0002, 0400, 0600, 0601 sudah diterapkan lewat Supabase MCP `apply_migration` (versi di riwayat migrasi remote berupa timestamp; sebelum memakai `supabase db push` jalankan `supabase migration repair`). Diverifikasi: RLS on di semua tabel, tidak ada policy `true`, anon tanpa hak tabel, checkins tidak bisa ditulis langsung, realtime guests+checkins, trigger 0600 ada. Uji fungsi dalam transaksi yang dibatalkan: lookup, check_in, jatah habis, paksa oleh bukan admin ditolak, insert langsung ditolak. Database masih kosong (0 acara, 0 tamu, 0 staff).
+- Security Advisor tersisa: fungsi RPC bisa dipanggil user login (disengaja, tiap fungsi cek `is_staff()`); `rls_auto_enable` milik platform (event trigger, tidak bisa dipanggil lewat RPC).
+- **Belum**: pengaturan Auth di dashboard (signup mati, template email berisi kode `{{ .Token }}`, Site URL, SMTP), akun admin/panitia, data acara, dan proyek Vercel. Lihat DEPLOY.md bagian 3–5.
+
 ### Langkah sebelum hari H
 **Keputusan pemilik (secepatnya)**
 1. ~~Pertanyaan terbuka~~: semua sudah dijawab pemilik 22 Des (kelebihan pax hanya admin; tamu hadir tidak bisa dihapus; akun panitia lewat SQL).
