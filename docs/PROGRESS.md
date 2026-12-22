@@ -53,7 +53,7 @@ Cara menguji M1:
 Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `npm run test:db` 64/64 (5 file), uji asap login lolos.
 
 ## Keputusan yang diambil
-- Repo git dibuat di folder ini (`main`), identitas commit diset lokal di repo. Belum ada remote.
+- Repo git di folder ini (`main`), remote `origin` = https://github.com/hansanofficial88-social/QR-invitation (publik). Identitas commit diset lokal di repo memakai email noreply GitHub (`365534013+hansanofficial88-social@users.noreply.github.com`) sejak 22 Des; commit sebelumnya masih memakai email pribadi.
 - Supabase remote (22 Des): project `vphtvjkooufuawsovixt` (Singapura). Pengaturannya disimpan di `.env.remote` (diabaikan git, berisi password DB). `.env.local` tetap lokal supaya test dan sesi lain tidak menulis ke remote. Koneksi sudah dicek (hanya baca): Postgres 17, skema `public` masih kosong, belum ada migrasi. Prisma, `@supabase/server`, dan `utils/supabase/*` dari panduan dashboard **tidak** dipasang: aplikasi sudah memakai `@supabase/ssr` di `src/lib/supabase` dan migrasi SQL Supabase. `NEXT_PUBLIC_SUPABASE_ANON_KEY` diisi publishable key. `db push` belum dijalankan dan menunggu persetujuan pemilik.
 - Login memakai **kode OTP lewat email** (bagian dari opsi "magic link email" di PRD 8.4), bukan tautan, supaya bisa dipakai di HP tanpa pindah aplikasi. PIN acara tidak dibuat.
 - Hanya user di tabel `staff` yang bisa membaca data. Login yang bukan panitia ditolak (signup mati, `shouldCreateUser: false`).
