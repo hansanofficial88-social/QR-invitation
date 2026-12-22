@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR check-in tamu</title>
+<meta name="claude:search" content="Alat check-in tamu acara dengan QR code unik per undangan. Panitia menambah tamu beserta jumlah pax, mengunduh kartu QR, lalu memindai QR di pintu masuk dengan kamera HP untuk mencatat kehadiran dan jumlah orang yang datang. Ada rekap kehadiran dan ekspor CSV, seperti buku tamu digital atau sistem RSVP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4efec);--mut:light-dark(#5d5d5d,#b3aaa5);--line:light-dark(#e3e3e3,#3a302c);--soft:light-dark(#f5f5f3,#1d1613);--acc:#ff4a1c;--ok:light-dark(#11733b,#5ad48a);--warn:light-dark(#a35a00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,textarea,select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.hide{display:none!important}.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--acc);color:#fff;padding:22px 0 0}
+header .top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(34px,6vw,52px)}
+#evName{background:transparent;border:0;border-bottom:2px solid #fff8;color:#fff;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(34px,6vw,52px);padding:0;min-height:0;border-radius:0}
+#evName::placeholder{color:#fffa}
+#sync{font-size:13px;opacity:.9}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav button{border:0;border-radius:10px 10px 0 0;color:#fff;padding:0 20px;font-size:16px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap">
+<div class="top"><div style="flex:1 1 320px"><div style="font-size:14px;opacity:.9">Check-in tamu undangan</div><input id="evName" placeholder="Grand Opening" aria-label="Nama acara"></div><div id="sync">Menghubungkan…</div></div>
+<nav role="tablist"><button role="tab" data-t="scan" aria-selected="true">Scan pintu masuk</button><button role="tab" data-t="tamu">Daftar tamu & QR</button><button role="tab" data-t="rekap">Rekap</button></nav>
+</div></header>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.stats div{background:var(--bg);padding:14px 16px}.stats b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:clamp(30px,5vw,46px);line-height:1}
+.stats b.a{color:var(--acc)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{height:10px;background:var(--soft)}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+</style>
+<section class="stats" id="stats" aria-live="polite">
+<div><span class="mut">Pax hadir</span><b class="a" id="sPaxIn">0</b></div>
+<div><span class="mut">Pax diundang</span><b id="sPax">0</b></div>
+<div><span class="mut">Undangan check-in</span><b id="sIn">0</b></div>
+<div><span class="mut">Total undangan</span><b id="sAll">0</b></div>
+</section>
+<div class="bar"><i id="sBar"></i></div>
+
+<style>
+main{padding:24px 0 60px}
+.scan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.scan{grid-template-columns:minmax(0,1fr)}}
+.cam{position:relative;aspect-ratio:1;background:#111;border-radius:16px;overflow:hidden;display:grid;place-items:center;color:#fff}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:18%;border:4px solid var(--acc);border-radius:18px;box-shadow:0 0 0 999px #0006}
+.cam .msg{position:relative;text-align:center;padding:24px;max-width:340px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row>input{flex:1 1 180px;width:auto}
+.card{border:2px solid var(--line);border-radius:16px;padding:20px}
+.res h2{font-size:40px;margin:6px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft)}
+.tag.ok{background:var(--ok);color:var(--bg)}.tag.warn{background:var(--warn);color:var(--bg)}.tag.no{background:var(--acc);color:#fff}
+.step{display:flex;align-items:center;gap:12px;margin:16px 0}.step b{font-size:44px;font-family:"Sofia Sans Condensed",sans-serif;min-width:2ch;text-align:center}
+.step button{width:52px;font-size:24px;padding:0}
+.log{list-style:none;padding:0;margin:8px 0 0}.log li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+</style>
+<main class="wrap">
+<section id="t-scan">
+<div class="scan">
+<div>
+<div class="cam" id="cam"><video id="vid" playsinline muted class="hide"></video><div class="frame hide" id="frame"></div>
+<div class="msg" id="camMsg"><div class="big" style="font-size:34px">Pindai QR undangan</div><p>Arahkan kamera HP ke QR tamu. Kehadiran langsung tercatat setelah dikonfirmasi.</p><button class="pri" id="camBtn">Nyalakan kamera</button></div></div>
+<div class="row"><input id="code" placeholder="Atau ketik kode, mis. K7P2QX" autocomplete="off" aria-label="Kode undangan"><button id="codeBtn">Cari</button>
+<label class="mut" style="display:flex;align-items:center"><input type="file" id="photo" accept="image/*" capture="environment" class="hide"><button type="button" id="photoBtn">Foto QR</button></label></div>
+</div>
+<div>
+<div class="card res" id="res"><span class="tag">Menunggu scan</span><h2>—</h2><p class="mut">Hasil pindaian tampil di sini.</p></div>
+<h3 style="margin:24px 0 0">Baru masuk</h3><ul class="log" id="recent"><li class="mut">Belum ada yang check-in.</li></ul>
+<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Tamu datang tanpa undangan (walk-in)</summary>
+<div class="row"><input id="wName" placeholder="Nama / instansi"><input id="wPax" type="number" min="1" value="1" style="flex:0 0 90px" aria-label="Pax"><button class="pri" id="wBtn">Catat hadir</button></div></details>
+</div>
+</div>
+</section>
+
+<style>
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-bottom:28px}
+@media(max-width:820px){.add{grid-template-columns:minmax(0,1fr)}}
+.add textarea{min-height:120px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.qc{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:var(--bg)}
+.qc canvas{width:100%;max-width:170px;aspect-ratio:1;background:#fff;border-radius:6px;padding:6px}
+.qc b{display:block;margin-top:6px;overflow-wrap:anywhere}.qc .row{justify-content:center;margin-top:8px}.qc .row button{min-height:40px;padding:0 10px;font-size:14px}
+.qc.in{border-color:var(--ok)}
+</style>
+<section id="t-tamu" class="hide">
+<div class="add">
+<div class="card"><h2 style="font-size:30px">Tambah undangan</h2><p class="mut">Satu QR untuk satu undangan. Pax = jumlah orang yang boleh masuk dengan undangan itu.</p>
+<div class="row"><input id="gName" placeholder="Nama tamu / instansi"><input id="gPax" type="number" min="1" value="1" style="flex:0 0 90px" aria-label="Pax"></div>
+<div class="row"><input id="gNote" placeholder="Keterangan (opsional), mis. VIP, supplier"><button class="pri" id="gBtn">Tambah</button></div></div>
+<div class="card"><h2 style="font-size:30px">Tambah banyak sekaligus</h2><p class="mut">Satu tamu per baris: <code>Nama, pax, keterangan</code>. Pax dan keterangan boleh kosong.</p>
+<textarea id="bulk" placeholder="Bapak Rudi, 2, VIP&#10;PT Sinar Jaya, 4&#10;Ibu Lina"></textarea><div class="row"><button class="pri" id="bulkBtn">Tambahkan semua</button><span class="mut" id="bulkMsg"></span></div></div>
+</div>
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px"><h2 style="font-size:30px">Kartu QR <span class="mut" id="qCount"></span></h2>
+<div class="row" style="margin:0"><input id="qSearch" placeholder="Cari nama…" style="width:200px"><button id="sheetBtn">Unduh lembar cetak (PNG)</button></div></div>
+<p class="mut" id="dlNote"></p>
+<div class="grid" id="qgrid"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:600}td button{min-height:36px;padding:0 10px;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.filters input{flex:1 1 200px;width:auto}.filters select{width:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+dialog{border:0;border-radius:16px;padding:24px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section id="t-rekap" class="hide">
+<div class="filters"><input id="rSearch" placeholder="Cari nama atau kode…"><select id="rFilter" aria-label="Status"><option value="">Semua</option><option value="in">Sudah hadir</option><option value="out">Belum hadir</option><option value="walk">Walk-in</option></select>
+<button id="csvBtn">Unduh CSV</button><button id="copyBtn">Salin tabel</button></div>
+<table class="stack" id="rtab"><thead><tr><th>Nama</th><th>Kode</th><th>Pax undangan</th><th>Pax hadir</th><th>Jam masuk</th><th>Keterangan</th><th></th></tr></thead><tbody></tbody></table>
+<p class="mut" id="rEmpty"></p>
+</section>
+</main>
+
+<dialog id="dlg"><p id="dlgText" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button id="dlgNo">Batal</button><button class="pri" id="dlgYes">Ya</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PFX='CHK:';
+let guests={},ev={name:''},db=null,mode='wait';
+
+/* ---------- storage: shared db, else this device ---------- */
+const LK='qrcheckin.v1';
+const local={load(){try{const d=JSON.parse(localStorage.getItem(LK)||'{}');guests=d.g||{};ev=d.e||ev}catch(e){}},save(){try{localStorage.setItem(LK,JSON.stringify({g:guests,e:ev}))}catch(e){}}};
+async function put(id,obj){guests[id]=obj;render();if(db){try{await db.doc('guests/'+id).set(obj)}catch(e){flash('Gagal menyimpan: '+e.message)}}else local.save()}
+async function del(id){delete guests[id];render();if(db){try{await db.doc('guests/'+id).delete()}catch(e){flash('Gagal menghapus')}}else local.save()}
+async function saveEv(){if(db){try{await db.doc('config/event').set(ev)}catch(e){}}else local.save()}
+function flash(t){$('sync').textContent=t}
+
+const timer=setTimeout(()=>{if(mode==='wait'){mode='local';local.load();flash('Tersimpan di perangkat ini saja');render()}},10000);
+(async()=>{
+  const d=await window.claude?.use?.('db').catch(()=>null);
+  if(!d){clearTimeout(timer);if(mode==='wait'){mode='local';local.load();flash('Tersimpan di perangkat ini saja');render()}return}
+  db=d;mode='db';
+  db.collection('guests').onSnapshot(s=>{clearTimeout(timer);const g={};s.docs.forEach(x=>g[x.id]=x.data());guests=g;flash('Tersinkron untuk semua panitia');render()},e=>{flash('Koneksi data bermasalah')});
+  db.doc('config/event').onSnapshot(s=>{if(s.exists){ev={...s.data()};if(document.activeElement!==$('evName'))$('evName').value=ev.name||'';drawCards()}},()=>{});
+})();
+
+/* ---------- helpers ---------- */
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newId=()=>{let s;do{s='';for(let i=0;i<6;i++)s+=AL[Math.floor(Math.random()*AL.length)]}while(guests[s]);return s};
+const list=()=>Object.entries(guests).map(([id,g])=>({id,...g}));
+const tm=t=>t?new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'';
+const dt=t=>t?new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const evTitle=()=>ev.name||'Grand Opening';
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['scan','tamu','rekap'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
+  if(b.dataset.t!=='scan')stopCam();if(b.dataset.t==='tamu')drawCards();
+});
+
+$('evName').addEventListener('change',()=>{ev={...ev,name:$('evName').value.trim()};saveEv();drawCards()});
+
+/* ---------- render ---------- */
+function render(){
+  const L=list(),inv=L.filter(g=>!g.walkin);
+  const pax=inv.reduce((a,g)=>a+(+g.pax||0),0),paxIn=L.reduce((a,g)=>a+(g.inAt?(+g.paxIn||0):0),0);
+  $('sAll').textContent=inv.length;$('sIn').textContent=inv.filter(g=>g.inAt).length;$('sPax').textContent=pax;$('sPaxIn').textContent=paxIn;
+  $('sBar').style.width=(pax?Math.min(100,paxIn/pax*100):0)+'%';
+  if(!$('evName').matches(':focus'))$('evName').value=ev.name||'';
+  const rec=L.filter(g=>g.inAt).sort((a,b)=>b.inAt-a.inAt).slice(0,8);
+  $('recent').innerHTML=rec.length?rec.map(g=>`<li><span>${esc(g.name)}${g.walkin?' <span class="tag">walk-in</span>':''}</span><span class="mut">${esc(g.paxIn)} pax · ${tm(g.inAt)}</span></li>`).join(''):'<li class="mut">Belum ada yang check-in.</li>';
+  drawTable();if(!$('t-tamu').classList.contains('hide'))drawCards();
+}
+
+/* ---------- QR drawing ---------- */
+function qrCanvas(text,size){
+  const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=4,c=document.createElement('canvas');
+  const s=Math.floor(size/(n+m*2));c.width=c.height=s*(n+m*2);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*s,(r+m)*s,s,s);return c;
+}
+function wrapText(x,t,max){const w=t.split(' '),out=[];let l='';for(const p of w){const tt=l?l+' '+p:p;if(x.measureText(tt).width>max&&l){out.push(l);l=p}else l=tt}out.push(l);return out.slice(0,2)}
+function cardCanvas(g){
+  const W=600,H=820,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#ff4a1c';x.fillRect(0,0,W,110);
+  x.fillStyle='#fff';x.font='800 44px "Sofia Sans Condensed",sans-serif';x.textAlign='center';x.fillText(evTitle().slice(0,32),W/2,72);
+  const q=qrCanvas(PFX+g.id,440);x.drawImage(q,(W-440)/2,140,440,440);
+  x.fillStyle='#111';x.font='700 38px "Instrument Sans",sans-serif';wrapText(x,g.name,540).forEach((l,i)=>x.fillText(l,W/2,640+i*44));
+  x.fillStyle='#ff4a1c';x.font='800 40px "Sofia Sans Condensed",sans-serif';x.fillText(`${g.pax} PAX`,W/2,740);
+  x.fillStyle='#666';x.font='500 24px "Instrument Sans",sans-serif';x.fillText('Kode '+g.id+' · tunjukkan di pintu masuk',W/2,790);return c;
+}
+function drawCards(){
+  const f=$('qSearch').value.trim().toLowerCase(),L=list().filter(g=>!g.walkin&&(!f||g.name.toLowerCase().includes(f)||g.id.toLowerCase().includes(f))).sort((a,b)=>a.name.localeCompare(b.name));
+  $('qCount').textContent='('+list().filter(g=>!g.walkin).length+')';
+  const gr=$('qgrid');
+  if(!L.length){gr.innerHTML=`<p class="mut">${f?'Tidak ada yang cocok.':'Belum ada tamu. Tambahkan di atas, QR langsung muncul di sini.'}</p>`;return}
+  gr.innerHTML=L.map(g=>`<div class="qc${g.inAt?' in':''}" data-id="${esc(g.id)}"><div data-q></div><b>${esc(g.name)}</b><span class="mut">${esc(g.pax)} pax · ${esc(g.id)}${g.note?' · '+esc(g.note):''}</span>${g.inAt?`<div><span class="tag ok">Hadir ${tm(g.inAt)}</span></div>`:''}<div class="row"><button data-a="dl">Unduh</button><button data-a="del" aria-label="Hapus ${esc(g.name)}">Hapus</button></div></div>`).join('');
+  gr.querySelectorAll('.qc').forEach(el=>el.querySelector('[data-q]').append(qrCanvas(PFX+el.dataset.id,300)));
+}
+$('qSearch').oninput=drawCards;
+$('qgrid').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.qc').dataset.id,g=guests[id];
+  if(b.dataset.a==='dl')saveCanvas(cardCanvas({id,...g}),`QR-${g.name.replace(/[^\w ]+/g,'').trim().replace(/ +/g,'-')||id}-${id}.png`);
+  if(b.dataset.a==='del'&&await ask(`Hapus undangan ${g.name}? QR-nya tidak akan bisa dipakai lagi.`))del(id)};
+
+/* ---------- downloads ---------- */
+let dl=null;window.claude?.use?.('downloads').then(d=>{dl=d;if(!d)$('dlNote').textContent='Tombol unduh tidak tersedia di tampilan ini. Buka halaman di claude.ai lewat browser untuk mengunduh kartu QR.'}).catch(()=>{});
+function saveCanvas(c,filename){c.toBlob(async b=>{if(!dl){flash('Unduhan tidak tersedia di sini');return}try{await dl.save({filename,data:b})}catch(e){}},'image/png')}
+$('sheetBtn').onclick=async()=>{
+  const L=list().filter(g=>!g.walkin).sort((a,b)=>a.name.localeCompare(b.name));if(!L.length)return;
+  await document.fonts.ready;const per=12;
+  for(let p=0;p*per<L.length;p++){const part=L.slice(p*per,p*per+per),cols=3,cw=600,ch=820,gap=30,rows=Math.ceil(part.length/cols);
+    const c=document.createElement('canvas');c.width=cols*cw+(cols+1)*gap;c.height=rows*ch+(rows+1)*gap;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    part.forEach((g,i)=>{const cx=gap+(i%cols)*(cw+gap),cy=gap+Math.floor(i/cols)*(ch+gap);x.drawImage(cardCanvas(g),cx,cy);x.strokeStyle='#ccc';x.setLineDash([10,8]);x.strokeRect(cx,cy,cw,ch)});
+    saveCanvas(c,`Lembar-QR-${p+1}.png`)}
+};
+
+/* ---------- add guests ---------- */
+function addGuest(name,pax,note){name=(name||'').trim();if(!name)return false;const id=newId();put(id,{name,pax:Math.max(1,parseInt(pax)||1),note:(note||'').trim(),createdAt:Date.now(),inAt:null,paxIn:0});return true}
+$('gBtn').onclick=()=>{if(addGuest($('gName').value,$('gPax').value,$('gNote').value)){$('gName').value='';$('gPax').value=1;$('gNote').value='';$('gName').focus()}};
+$('gName').onkeydown=e=>{if(e.key==='Enter')$('gBtn').click()};
+$('bulkBtn').onclick=()=>{let n=0;$('bulk').value.split('\n').forEach(l=>{const [a,b,...c]=l.split(',');if(addGuest(a,b,c.join(',')))n++});$('bulk').value='';$('bulkMsg').textContent=n?n+' tamu ditambahkan.':'Tidak ada nama yang terbaca.'};
+
+/* ---------- check-in ---------- */
+let cur=null,curPax=1;
+function showResult(id){
+  const g=guests[id];cur=null;const r=$('res');
+  if(!g){r.innerHTML=`<span class="tag no">Tidak dikenal</span><h2>${esc(id)}</h2><p class="mut">Kode ini tidak ada di daftar tamu. Cek ulang, atau catat sebagai walk-in.</p>`;beep(false);return}
+  if(g.inAt){r.innerHTML=`<span class="tag warn">Sudah check-in</span><h2>${esc(g.name)}</h2><p>Masuk ${dt(g.inAt)} dengan ${esc(g.paxIn)} dari ${esc(g.pax)} pax.</p><div class="row"><button data-x="undo">Batalkan check-in</button></div>`;beep(false);
+    r.querySelector('[data-x=undo]').onclick=async()=>{if(await ask(`Batalkan check-in ${g.name}?`))put(id,{...g,inAt:null,paxIn:0}).then(()=>showResult(id))};return}
+  cur=id;curPax=+g.pax||1;beep(true);
+  r.innerHTML=`<span class="tag ok">Undangan valid</span><h2>${esc(g.name)}</h2><p class="mut">${g.note?esc(g.note)+' · ':''}Kode ${esc(id)} · jatah ${esc(g.pax)} pax</p>
+  <div class="step"><button data-x="-" aria-label="Kurangi pax">−</button><b id="cp">${curPax}</b><button data-x="+" aria-label="Tambah pax">+</button><span class="mut">orang yang datang</span></div>
+  <button class="pri" data-x="ok" style="width:100%">Konfirmasi hadir</button>`;
+  r.querySelector('[data-x="-"]').onclick=()=>{curPax=Math.max(1,curPax-1);$('cp').textContent=curPax};
+  r.querySelector('[data-x="+"]').onclick=()=>{curPax++;$('cp').textContent=curPax};
+  r.querySelector('[data-x=ok]').onclick=()=>{const g2=guests[cur];if(!g2)return;put(cur,{...g2,inAt:Date.now(),paxIn:curPax});
+    r.innerHTML=`<span class="tag ok">Tercatat hadir</span><h2>${esc(g2.name)}</h2><p>${curPax} pax masuk pukul ${tm(Date.now())}. Siap scan berikutnya.</p>`;cur=null;lastCode='';};
+}
+let ac=null;function beep(ok){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?880:220;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.12:.3))}catch(e){}}
+function handle(text){const t=(text||'').trim();const id=(t.startsWith(PFX)?t.slice(PFX.length):t).toUpperCase();if(id)showResult(id)}
+$('codeBtn').onclick=()=>{handle($('code').value);$('code').value=''};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('codeBtn').click()};
+$('wBtn').onclick=()=>{const n=$('wName').value.trim();if(!n)return;const p=Math.max(1,parseInt($('wPax').value)||1),id=newId();
+  put(id,{name:n,pax:p,note:'Walk-in',walkin:true,createdAt:Date.now(),inAt:Date.now(),paxIn:p});$('wName').value='';$('wPax').value=1;
+  $('res').innerHTML=`<span class="tag ok">Walk-in tercatat</span><h2>${esc(n)}</h2><p>${p} pax masuk pukul ${tm(Date.now())}.</p>`};
+
+/* ---------- camera ---------- */
+let stream=null,raf=0,lastCode='',lastAt=0;const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+const bd='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;
+async function startCam(){
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+  catch(e){$('camMsg').innerHTML=`<div class="big" style="font-size:28px">Kamera tidak tersedia di sini</div><p>Izinkan akses kamera lalu coba lagi, atau pakai tombol <b>Foto QR</b> / ketik kodenya di bawah. Di aplikasi Claude untuk HP kamera langsung tidak bisa dipakai; buka halaman ini lewat browser HP.</p><button class="pri" id="camBtn2">Coba lagi</button>`;$('camBtn2').onclick=startCam;return}
+  const v=$('vid');v.srcObject=stream;v.classList.remove('hide');$('frame').classList.remove('hide');$('camMsg').classList.add('hide');await v.play().catch(()=>{});loop();
+}
+function stopCam(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').classList.add('hide');$('frame').classList.add('hide');$('camMsg').classList.remove('hide')}
+let busy=false;
+async function loop(){raf=requestAnimationFrame(loop);const v=$('vid');if(busy||v.readyState<2)return;busy=true;
+  try{let txt=null;
+    if(bd){const r=await bd.detect(v);txt=r[0]?.rawValue}
+    else if(window.jsQR){const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);txt=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'})?.data}
+    if(txt&&!(txt===lastCode&&Date.now()-lastAt<4000)){lastCode=txt;lastAt=Date.now();handle(txt)}
+  }catch(e){}busy=false}
+$('camBtn').onclick=startCam;
+$('photoBtn').onclick=()=>$('photo').click();
+$('photo').onchange=async()=>{const f=$('photo').files[0];if(!f)return;const img=await createImageBitmap(f);const w=Math.min(1200,img.width),h=Math.round(img.height*w/img.width);cv.width=w;cv.height=h;cx.drawImage(img,0,0,w,h);
+  const r=window.jsQR?jsQR(cx.getImageData(0,0,w,h).data,w,h):null;$('photo').value='';if(r)handle(r.data);else $('res').innerHTML='<span class="tag no">QR tidak terbaca</span><h2>Coba lagi</h2><p class="mut">Pastikan QR terlihat utuh dan tidak buram.</p>'};
+
+/* ---------- rekap ---------- */
+function rows(){const f=$('rSearch').value.trim().toLowerCase(),s=$('rFilter').value;
+  return list().filter(g=>(!f||g.name.toLowerCase().includes(f)||g.id.toLowerCase().includes(f))&&(!s||(s==='in'&&g.inAt)||(s==='out'&&!g.inAt)||(s==='walk'&&g.walkin)))
+  .sort((a,b)=>(b.inAt||0)-(a.inAt||0)||a.name.localeCompare(b.name))}
+function drawTable(){const R=rows();
+  $('rtab').tBodies[0].innerHTML=R.map(g=>`<tr data-id="${esc(g.id)}"><td><b>${esc(g.name)}</b></td><td>${esc(g.id)}</td><td>${g.walkin?'–':esc(g.pax)}</td><td>${g.inAt?esc(g.paxIn):''}</td><td>${g.inAt?dt(g.inAt):'<span class="mut">belum</span>'}</td><td>${esc(g.note||'')}</td><td>${g.inAt?'<button data-a="undo">Batalkan</button>':'<button data-a="in">Hadir</button>'}</td></tr>`).join('');
+  $('rEmpty').textContent=R.length?'':(list().length?'Tidak ada yang cocok.':'Rekap muncul setelah ada tamu di daftar.')}
+$('rSearch').oninput=drawTable;$('rFilter').onchange=drawTable;
+$('rtab').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('tr').dataset.id,g=guests[id];
+  if(b.dataset.a==='in')put(id,{...g,inAt:Date.now(),paxIn:+g.pax||1});
+  if(b.dataset.a==='undo'&&await ask(`Batalkan check-in ${g.name}?`))g.walkin?del(id):put(id,{...g,inAt:null,paxIn:0})};
+const cols=g=>({'Nama':g.name,'Kode':g.id,'Pax undangan':g.walkin?'':String(g.pax),'Pax hadir':g.inAt?String(g.paxIn):'','Jam masuk':g.inAt?dt(g.inAt):'','Keterangan':g.note||'','Status':g.inAt?'Hadir':'Belum hadir'});
+function csv(){const R=rows().map(cols),h=Object.keys(cols({id:''}));return [h,...R.map(r=>h.map(k=>r[k]))].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')}
+$('csvBtn').onclick=async()=>{if(!dl){flash('Unduhan tidak tersedia di sini, pakai Salin tabel');return}try{await dl.save({filename:`Rekap-${evTitle().replace(/[^\w ]+/g,'').trim().replace(/ +/g,'-')}.csv`,data:new Blob(['\ufeff'+csv()],{type:'text/csv'})})}catch(e){}};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv().replace(/","/g,'\t').replace(/^"|"$/gm,''));$('copyBtn').textContent='Tersalin'}catch(e){$('copyBtn').textContent='Gagal menyalin'}setTimeout(()=>$('copyBtn').textContent='Salin tabel',1800)};
+addEventListener('claude:export',e=>e.detail.setRows('#rtab',list().map(cols)));
+
+/* ---------- dialog ---------- */
+function ask(t){return new Promise(res=>{const d=$('dlg');$('dlgText').textContent=t;d.showModal();$('dlgYes').onclick=()=>{d.close();res(true)};$('dlgNo').onclick=()=>{d.close();res(false)}})}
+
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#gName,#gPax,#gNote,#bulk,#wName,#wPax,#qSearch,#rSearch,#rFilter').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
