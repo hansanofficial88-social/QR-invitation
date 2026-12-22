@@ -213,6 +213,8 @@ Uji ujung ke ujung (22 Des 2026, server dev bersama + Supabase lokal, 101 tamu c
 - "Bagikan ke WA" untuk tamu tanpa nomor: `wa.me/?text=…` berisi undangan, kode, dan pax/meja. Tamu dengan nomor dicakup test unit (`wa.me/62…`).
 - /tamu/cetak: 101 kartu → 9 halaman A4 (12 × 8 + 5), PDF dari Chrome rapi, garis potong benar, nav tidak ikut tercetak, tanpa error konsol.
 
+Audit tampilan M6 (setelah commit 5679549): /tamu/cetak lolos di layar 360px untuk admin dan panitia, mode terang dan gelap. Halaman tidak bisa digeser ke samping, target sentuh ≥44px, dan kontras memenuhi AA. Pratinjau A4 di layar diperkecil (`zoom`, hanya @media screen); ukuran cetak tidak berubah. Hijau tombol WA diganti ke #0f7a35 (5,45:1).
+
 Sisa (manual, butuh perangkat sungguhan):
 1. Scan kartu yang diunduh dengan HP lain (kamera bawaan atau /scan).
 2. Cetak /tamu/cetak di printer sungguhan (A4, skala 100%), ukur kartu 5,25 × 7 cm, lalu scan hasil cetakannya.
