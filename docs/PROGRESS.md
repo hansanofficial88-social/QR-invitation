@@ -54,6 +54,7 @@ Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `np
 
 ## Keputusan yang diambil
 - Repo git dibuat di folder ini (`main`), identitas commit diset lokal di repo. Belum ada remote.
+- Supabase remote (22 Des): project `vphtvjkooufuawsovixt` (Singapura). Pengaturannya disimpan di `.env.remote` (diabaikan git, berisi password DB). `.env.local` tetap lokal supaya test dan sesi lain tidak menulis ke remote. Koneksi sudah dicek (hanya baca): Postgres 17, skema `public` masih kosong, belum ada migrasi. Prisma, `@supabase/server`, dan `utils/supabase/*` dari panduan dashboard **tidak** dipasang: aplikasi sudah memakai `@supabase/ssr` di `src/lib/supabase` dan migrasi SQL Supabase. `NEXT_PUBLIC_SUPABASE_ANON_KEY` diisi publishable key. `db push` belum dijalankan dan menunggu persetujuan pemilik.
 - Login memakai **kode OTP lewat email** (bagian dari opsi "magic link email" di PRD 8.4), bukan tautan, supaya bisa dipakai di HP tanpa pindah aplikasi. PIN acara tidak dibuat.
 - Hanya user di tabel `staff` yang bisa membaca data. Login yang bukan panitia ditolak (signup mati, `shouldCreateUser: false`).
 - Perbaikan skema dibuat sebagai migrasi baru (`0002`), bukan mengubah `0001`, supaya urutan dengan `0400_m4` jelas.
