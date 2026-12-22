@@ -112,10 +112,21 @@ Hasil pemeriksaan:
 - `tests/db/rekap_realtime.test.ts` lolos 3/3 (0,53–0,99 detik). Temuan saat debugging: status `SUBSCRIBED` datang **sebelum** `postgres_changes` siap (pesan sistem "Subscribed to PostgreSQL" menyusul ±1 detik). Perubahan di celah itu tidak dikirim, jadi dashboard kini mengambil ulang data saat pesan itu tiba. Test juga hanya menghitung event untuk tamunya sendiri, karena test DB sesi lain bisa berjalan bersamaan.
 - `npm run build` belum dijalankan: memori mesin tipis dan dev server dipakai bergantian (antrean M1 → M2 → M3 → M5 → M6).
 
+Pemeriksaan ulang ("apa yang kurang"), diperbaiki di f6abe90:
+- Pratinjau kartu di /pengaturan sekarang digambar dengan `drawCard` milik M3 (sama persis dengan unduhan dan lembar cetak). Sebelumnya tiruan HTML yang tidak menampilkan teks bawaan saat teks kartu dikosongkan.
+- Rekap hanya menghitung tamu acara aktif (acara pertama, sama seperti /pengaturan dan `walk_in`), supaya data acara lain tidak tercampur. Ada pesan jelas bila acara belum diatur.
+- `/` mengalihkan user yang login tapi bukan panitia ke /login (sama seperti /tamu). Sebelumnya mereka melihat rekap kosong yang menyesatkan.
+- Uji asap di dev server lewat HTTP (ekstensi Chrome tidak tersambung): admin dan panitia membuka `/` dan `/pengaturan` dengan status 200 tanpa error render; tombol Simpan hanya untuk admin; tanpa login dialihkan ke /login.
+
 Sisa untuk menutup M5:
-1. Giliran dev server bersama: buka `/` di dua tab, check-in di `/scan`, cek `/pengaturan` sebagai admin dan panitia.
-2. Buka CSV hasil ekspor di Excel sungguhan (Excel tidak terpasang di mesin pengembangan). Kalau Excel Anda berbahasa Inggris, pilih format "koma" sebelum ekspor.
+1. Buka CSV hasil ekspor di Excel sungguhan (Excel tidak terpasang di mesin pengembangan). Kalau Excel Anda berbahasa Inggris, pilih format "koma" sebelum ekspor.
+2. Coba di dua HP sungguhan: buka Rekap, scan di HP lain, lihat angka berubah. Uji otomatisnya sudah lolos, tapi uji di browser belum dilakukan.
 3. `npm run build` saat mesin tidak dipakai sesi lain.
+
+Catatan kecil yang tidak diubah:
+- Tabel `events` tidak ada di publication realtime. Nama acara di dashboard baru berubah saat ada perubahan tamu/check-in berikutnya atau saat halaman dibuka ulang.
+- Setiap perubahan memicu ambil ulang seluruh `guest_status`. Untuk ratusan tamu ini ringan; kalau tamu ribuan dan HP dashboard banyak, perlu ditinjau lagi (jumlah tamu masih pertanyaan terbuka di PRD).
+- Zona waktu WIB ditetapkan di kode. Kalau venue di luar WIB, perlu diubah.
 
 ## M6: gladi, audit keamanan, PWA, dokumen (sesi M6, berjalan paralel)
 Status: bagian yang tidak bergantung pada sesi lain sudah selesai dan di-commit. **Menunggu M1** (deps vitest/pg, `npm run gladi`, metadata PWA di layout, Supabase lokal jalan) untuk menjalankan test, simulasi gladi, dan cek tampilan 360px.
