@@ -14,6 +14,7 @@ import {
   type RekapFilter,
 } from "@/lib/rekap";
 import Link from "next/link";
+import { SELECTION_KEY } from "@/lib/qr/sheet";
 import {
   createGuest,
   deleteGuest,
@@ -139,7 +140,11 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
         <div className="flex gap-2">
           {rows && rows.length > 0 && (
             <Link
-              href={filtered && shown.length ? `/tamu/cetak?ids=${shown.map((g) => g.id).join(",")}` : "/tamu/cetak"}
+              href={filtered && shown.length ? "/tamu/cetak?sel=1" : "/tamu/cetak"}
+              onClick={() => {
+                // Pilihan disimpan di sessionStorage, bukan di URL (URL ratusan UUID kena error 431).
+                if (filtered && shown.length) sessionStorage.setItem(SELECTION_KEY, shown.map((g) => g.id).join(","));
+              }}
               className={`${ui.secondary} py-2 text-sm`}
             >
               {filtered ? `Cetak kartu (${shown.length})` : "Cetak semua kartu"}
