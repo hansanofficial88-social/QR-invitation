@@ -139,7 +139,7 @@ Hasil akhir (diulang setelah semua sesi memperbaiki temuan, DB lokal sedang sepi
 | `npm run typecheck` | bersih |
 | `npm run lint` | bersih |
 | `npm test` | 89/89 lolos |
-| `npm run test:db` | 64/64 lolos (5 file, termasuk `m6_keamanan` 21 test) |
+| `npm run test:db` | 72/72 lolos (6 file, termasuk `m6_keamanan` 21 test dan `m6_hapus_tamu` 7 test; dengan 0600 terpasang) |
 | `npm run gladi` | **bersih**: 30 check-in dari 2 HP, 0 dobel, rekap kedua HP sama (62 orang), p95 189 ms, terlama 264 ms |
 | Cek tampilan 360px (`scripts/m6/cek-tampilan.mjs`) | **22/22 lolos**: `/login`, `/scan`, `/tamu`, `/`, `/pengaturan`, `/tamu/cetak` untuk admin & panitia, mode terang & gelap (tanpa geser samping, target ≥ 44 px, kontras AA) |
 | PWA | `/manifest.webmanifest` dan 4 ikon bisa diambil tanpa login; meta `theme-color`, `apple-touch-icon`, `apple-mobile-web-app-*`, `viewport-fit=cover` ada |
