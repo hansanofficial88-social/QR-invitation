@@ -140,11 +140,11 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-3 pb-28">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-zinc-600" data-testid="tamu-total">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted" data-testid="tamu-total">
           {rows ? `${totals.count} reservasi · ${totals.pax} pax` : "Memuat…"}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 whitespace-nowrap">
           {rows && rows.length > 0 && (
             <Link
               href={filtered && shown.length ? "/tamu/cetak?sel=1" : "/tamu/cetak"}
@@ -176,7 +176,7 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
         />
         <div className="flex gap-2">
           {select("status", "Filter status hadir", [
-            { value: "semua", label: "Semua status" },
+            { value: "semua", label: "Status" },
             { value: "belum", label: STATUS_LABEL.belum },
             { value: "datang", label: "Sudah datang" },
             { value: "sebagian", label: STATUS_LABEL.sebagian },
@@ -185,16 +185,16 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
             { value: "walkin", label: STATUS_LABEL.walkin },
           ])}
           {select("category", "Filter kategori", [
-            { value: "semua", label: "Semua kategori" },
+            { value: "semua", label: "Kategori" },
             ...options.categories.map((c) => ({ value: c, label: c })),
           ])}
           {select("table", "Filter meja", [
-            { value: "semua", label: "Semua meja" },
+            { value: "semua", label: "Meja" },
             ...options.tables.map((t) => ({ value: t, label: t })),
           ])}
         </div>
         {filtered && (
-          <div className="flex items-center justify-between text-sm text-zinc-600">
+          <div className="flex items-center justify-between text-sm text-muted">
             <span data-testid="tamu-filtered">{shown.length} cocok</span>
             <button
               className="inline-flex min-h-11 items-center underline"
@@ -216,30 +216,30 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
       )}
 
       {rows && rows.length === 0 && (
-        <div className="rounded-xl border border-dashed border-zinc-300 p-8 text-center text-zinc-600">
+        <div className="rounded-xl border border-dashed border-line p-8 text-center text-muted">
           <p className="text-base font-medium">Belum ada tamu.</p>
           {isAdmin && <p className="mt-1 text-sm">Tambah satu per satu, atau impor dari CSV / Excel.</p>}
         </div>
       )}
       {rows && rows.length > 0 && shown.length === 0 && (
-        <p className="py-8 text-center text-zinc-500">Tidak ada tamu yang cocok.</p>
+        <p className="py-8 text-center text-muted">Tidak ada tamu yang cocok.</p>
       )}
 
-      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white" data-testid="tamu-list">
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-background" data-testid="tamu-list">
         {shown.map((g) => {
           const st = guestState(g);
           const tables = tableLabels(g);
           return (
             <li key={g.id}>
               <button
-                className="flex w-full items-start gap-3 px-3 py-3 text-left hover:bg-zinc-50 disabled:cursor-default"
+                className="flex w-full items-start gap-3 px-3 py-3 text-left hover:bg-soft disabled:cursor-default"
                 onClick={() => setEditing({ guest: g })}
                 disabled={!isAdmin}
                 aria-label={`${isAdmin ? "Edit" : "Lihat"} ${g.name}`}
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{g.name}</p>
-                  <p className="mt-0.5 text-sm text-zinc-600">
+                  <p className="mt-0.5 text-sm text-muted">
                     <span className="font-mono tracking-wider">{g.code}</span>
                     {" · "}
                     {g.pax} pax
@@ -247,7 +247,7 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
                     {tables.length ? `Meja ${tables.join(", ")}` : `${g.table_count} meja`}
                     {g.category ? ` · ${g.category}` : ""}
                   </p>
-                  {g.note && <p className="truncate text-xs text-zinc-500">{g.note}</p>}
+                  {g.note && <p className="truncate text-xs text-muted">{g.note}</p>}
                 </div>
                 <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${STATE_STYLE[st]}`}>
                   {STATUS_LABEL[st]}
@@ -270,7 +270,7 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
 
       {toast && (
         <div
-          className="fixed inset-x-4 bottom-36 z-40 mx-auto max-w-md rounded-xl bg-zinc-900 px-4 py-3 text-center text-sm text-white shadow-lg"
+          className="fixed inset-x-4 bottom-36 z-40 mx-auto max-w-md rounded-xl bg-foreground px-4 py-3 text-center text-sm text-background shadow-lg"
           role="status"
         >
           {toast}

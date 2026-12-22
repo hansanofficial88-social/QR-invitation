@@ -77,11 +77,11 @@ export function GuestForm({
       <span className="mb-1 block text-sm font-medium">{label}</span>
       {input}
       {errors[k] ? (
-        <span className="mt-1 block text-sm text-red-700" role="alert">
+        <span className="mt-1 block text-sm text-danger" role="alert">
           {errors[k]}
         </span>
       ) : hint ? (
-        <span className="mt-1 block text-xs text-zinc-500">{hint}</span>
+        <span className="mt-1 block text-xs text-muted">{hint}</span>
       ) : null}
     </label>
   );
@@ -107,9 +107,9 @@ export function GuestForm({
       >
         <form id="guest-form" onSubmit={submit} noValidate className="space-y-4">
           {guest && (
-            <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm">
+            <p className="rounded-lg bg-soft px-3 py-2 text-sm">
               Kode undangan: <span className="font-mono text-base font-semibold tracking-widest">{guest.code}</span>
-              <span className="block text-xs text-zinc-500">Kode tidak berubah saat data diedit.</span>
+              <span className="block text-xs text-muted">Kode tidak berubah saat data diedit.</span>
             </p>
           )}
           {guest && event && (
@@ -175,7 +175,7 @@ export function GuestForm({
                   Tamu ini sudah check-in {guest.pax_in} pax. Riwayat check-in ikut terhapus dan angka rekap berubah.
                 </p>
               )}
-              <p className="mt-3 text-sm text-zinc-500">Tindakan ini tidak bisa dibatalkan.</p>
+              <p className="mt-3 text-sm text-muted">Tindakan ini tidak bisa dibatalkan.</p>
             </>
           }
         />

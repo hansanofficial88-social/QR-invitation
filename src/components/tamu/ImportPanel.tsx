@@ -126,14 +126,14 @@ export function ImportPanel({
                   aria-selected={mode === m}
                   onClick={() => setMode(m)}
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
-                    mode === m ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300"
+                    mode === m ? "border-foreground bg-foreground text-background" : "border-line"
                   }`}
                 >
                   {m === "file" ? "Unggah CSV" : "Tempel dari Excel/Sheets"}
                 </button>
               ))}
             </div>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-muted">
               Kolom: <span className="font-mono">{TEMPLATE_COLUMNS.join(", ")}</span>. Wajib: nama dan pax. Jumlah meja
               bawaan 1. Nomor meja lebih dari satu dipisah koma.{" "}
               <a href="/tamu-template.csv" download className="inline-flex min-h-11 items-center underline">
@@ -141,9 +141,9 @@ export function ImportPanel({
               </a>
             </p>
             {mode === "file" ? (
-              <label className="block rounded-xl border-2 border-dashed border-zinc-300 p-6 text-center">
+              <label className="block rounded-xl border-2 border-dashed border-line p-6 text-center">
                 <span className="block text-base font-medium">{fileName ?? "Pilih file .csv"}</span>
-                <span className="block text-xs text-zinc-500">Pemisah koma, titik koma, atau tab terdeteksi otomatis.</span>
+                <span className="block text-xs text-muted">Pemisah koma, titik koma, atau tab terdeteksi otomatis.</span>
                 <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={onFile} className="mt-3 w-full text-sm" aria-label="File CSV" />
               </label>
             ) : (
@@ -171,7 +171,7 @@ export function ImportPanel({
         {step === "preview" && result && summary && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2 text-sm" data-testid="import-summary">
-              <span className="rounded-full bg-zinc-100 px-3 py-1">{summary.total} baris</span>
+              <span className="rounded-full bg-soft px-3 py-1">{summary.total} baris</span>
               <span className="rounded-full bg-green-100 px-3 py-1 text-green-900">{summary.valid} siap disimpan</span>
               {summary.invalid > 0 && (
                 <span className="rounded-full bg-red-100 px-3 py-1 text-red-900">{summary.invalid} salah (dilewati)</span>
@@ -179,13 +179,13 @@ export function ImportPanel({
               {summary.warned > 0 && (
                 <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">{summary.warned} peringatan</span>
               )}
-              <span className="rounded-full bg-zinc-100 px-3 py-1">{summary.pax} pax</span>
+              <span className="rounded-full bg-soft px-3 py-1">{summary.pax} pax</span>
             </div>
             {result.ignoredColumns.length > 0 && (
-              <p className="text-sm text-amber-800">Kolom diabaikan: {result.ignoredColumns.join(", ")}</p>
+              <p className="text-sm text-warn">Kolom diabaikan: {result.ignoredColumns.join(", ")}</p>
             )}
             {!result.hasHeader && (
-              <p className="text-sm text-zinc-600">Tanpa baris judul: kolom dibaca berurutan sesuai template.</p>
+              <p className="text-sm text-muted">Tanpa baris judul: kolom dibaca berurutan sesuai template.</p>
             )}
             {(summary.invalid > 0 || summary.warned > 0) && (
               <label className="flex min-h-11 items-center gap-2 text-sm">
@@ -198,9 +198,9 @@ export function ImportPanel({
                 Gagal menyimpan, tidak ada yang tersimpan: {error}
               </p>
             )}
-            <div className="overflow-x-auto rounded-lg border border-zinc-200">
+            <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="bg-zinc-50 text-xs uppercase text-zinc-500">
+                <thead className="bg-soft text-xs uppercase text-muted">
                   <tr>
                     <th className="px-2 py-2">Baris</th>
                     {TEMPLATE_COLUMNS.map((c) => (
@@ -216,9 +216,9 @@ export function ImportPanel({
                       key={r.line}
                       data-testid="import-row"
                       data-status={r.data ? (r.warnings.length ? "warning" : "ok") : "error"}
-                      className={`border-t border-zinc-100 align-top ${!r.data ? "bg-red-50" : r.warnings.length ? "bg-amber-50" : ""}`}
+                      className={`border-t border-line align-top ${!r.data ? "bg-red-50 text-zinc-900" : r.warnings.length ? "bg-amber-50 text-zinc-900" : ""}`}
                     >
-                      <td className="px-2 py-2 font-mono text-xs text-zinc-500">
+                      <td className="px-2 py-2 font-mono text-xs text-muted">
                         {r.data ? (r.warnings.length ? "⚠" : "✓") : "✗"} {r.line}
                       </td>
                       {TEMPLATE_COLUMNS.map((c) => (
@@ -255,10 +255,10 @@ export function ImportPanel({
                 <b>{summary.valid}</b> tamu ({summary.pax} pax) akan ditambahkan dan masing-masing mendapat kode undangan.
               </p>
               {summary.invalid > 0 && (
-                <p className="mt-2 text-red-800">{summary.invalid} baris yang salah tidak ikut disimpan.</p>
+                <p className="mt-2 text-danger">{summary.invalid} baris yang salah tidak ikut disimpan.</p>
               )}
               {summary.warned > 0 && (
-                <p className="mt-2 text-amber-800">{summary.warned} baris punya peringatan tapi tetap disimpan.</p>
+                <p className="mt-2 text-warn">{summary.warned} baris punya peringatan tapi tetap disimpan.</p>
               )}
             </>
           }

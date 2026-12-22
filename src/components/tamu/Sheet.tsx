@@ -38,23 +38,23 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white text-zinc-900 shadow-xl sm:rounded-2xl ${
+        className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-background text-foreground shadow-xl sm:rounded-2xl ${
           wide ? "sm:max-w-4xl" : "sm:max-w-lg"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-2xl text-zinc-500 hover:bg-zinc-100"
+            className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-2xl text-muted hover:bg-soft"
             aria-label="Tutup"
           >
             ×
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
-        {footer && <div className="border-t border-zinc-200 px-4 py-3">{footer}</div>}
+        {footer && <div className="border-t border-line px-4 py-3">{footer}</div>}
       </div>
     </div>
   );
