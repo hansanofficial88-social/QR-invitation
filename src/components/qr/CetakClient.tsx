@@ -131,11 +131,11 @@ export default function CetakClient() {
               type="button"
               onClick={() => window.print()}
               disabled={!ready}
-              className="min-h-11 rounded-lg bg-black px-5 font-semibold text-white disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-foreground px-5 font-semibold text-background disabled:opacity-50"
             >
               {ready ? "Cetak" : "Menyiapkan kartu…"}
             </button>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-muted">
               Saat mencetak, pilih kertas <b>A4</b>, skala <b>100% / Ukuran sebenarnya</b> (jangan &quot;Sesuaikan
               halaman&quot;), dan matikan header/footer. Gunting mengikuti garis putus-putus; tiap kartu 5,25 × 7 cm.
             </p>

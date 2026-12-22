@@ -48,14 +48,14 @@ export default function KartuQrActions({ guest, event, className = "" }: Props) 
         href={waShareUrl(guest, event)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${btn} border-[#128c3e] bg-[#128c3e] text-white`}
+        className={`${btn} border-[#0f7a35] bg-[#0f7a35] text-white`}
         aria-label={`Bagikan undangan ${guest.name} ke WhatsApp`}
         title={hasPhone ? "Buka WhatsApp ke nomor tamu" : "Tamu tanpa nomor WA: pilih kontak di WhatsApp"}
       >
         Bagikan ke WA
       </a>
       {error && (
-        <p role="alert" className="w-full text-sm text-red-700">
+        <p role="alert" className="w-full text-sm font-semibold text-danger">
           {error}
         </p>
       )}
