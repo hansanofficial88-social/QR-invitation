@@ -5,6 +5,7 @@ Diperbarui: 22 Desember 2026
 ## Milestone selesai
 - **M1** (22 Des 2026): setup proyek, Supabase lokal, perbaikan skema, migrasi lokal, login panitia, layout mobile-first. Detail di bagian "M1" di bawah.
 - **M2** (22 Des 2026): CRUD tamu, cari/filter, impor CSV/tempel dengan pratinjau, 100 tamu contoh. Detail di bagian "M2" di bawah.
+- **M4** (22 Des 2026): halaman /scan, check-in atomik, walk-in, batal check-in, test race condition. Lolos di lokal; uji di HP sungguhan masih tersisa. Detail di bagian "M4" di bawah.
 
 ## Sedang dikerjakan
 - M2 sampai M6 dikerjakan oleh sesi paralel (lihat bagian masing-masing di bawah).
@@ -171,3 +172,53 @@ Sisa (manual, butuh perangkat sungguhan):
 2. Cetak /tamu/cetak di printer sungguhan (A4, skala 100%), ukur kartu 5,25 × 7 cm, lalu scan hasil cetakannya.
 3. Tekan "Bagikan ke WA" di HP untuk tamu yang punya nomor.
 
+
+## M4: Scanner + check-in + walk-in (sesi M4)
+Status: **selesai di lingkungan lokal**. Alur pintu sudah diuji ujung ke ujung di Chrome dengan kamera palsu. Yang tersisa adalah uji di Android dan iPhone sungguhan (lihat `docs/M4-uji-hp.md`).
+
+Sudah ada:
+- Migrasi `0400_m4_scan_checkin.sql`:
+  - `check_in(p_code, p_pax, p_allow_over, p_request_id)`: security definer, cek `is_staff()`, **mengunci baris tamu (`for update`)** supaya dua HP tidak bisa melebihi jatah, idempoten lewat `request_id` (unik), menolak pax < 1. Kelebihan pax hanya diterima kalau `p_allow_over` **dan** `is_admin()`, lalu ditandai `is_over_quota`.
+  - `lookup_code(text)`: status tamu + riwayat check-in untuk layar scan, tanpa No. WA. NULL = kode tidak dikenal.
+  - `walk_in(nama, pax, meja, request_id)`: membuat reservasi `is_walkin` yang langsung hadir, dengan kode dari `gen_guest_code()`.
+  - `void_checkin(id)`: membatalkan check-in (mengisi `voided_at` dan `voided_by`). Reservasi walk-in yang tidak punya check-in aktif lagi ikut dihapus.
+  - `gen_guest_code()` (alfabet 31 simbol, acak pgcrypto) menjadi default `guests.code`; `normalize_code()` membuang `CHK:`, spasi, dan mengubah ke huruf besar.
+  - `insert/update/delete` pada `checkins` dicabut dari anon dan authenticated. Semua tulis wajib lewat fungsi di atas.
+- `/scan` (`src/app/scan/ScanClient.tsx`, `src/lib/scan/*`):
+  - Kamera belakang menyala otomatis dengan bingkai bidik. Pembaca QR memakai `BarcodeDetector`, dengan cadangan `jsqr` (iPhone Safari). Kamera mati saat pindah halaman, saat tab atau layar disembunyikan, dan saat `pagehide`; menyala lagi saat kembali.
+  - Cadangan: ketik kode (menerima huruf kecil dan `CHK:`) dan "Ambil foto QR" (`capture=environment`).
+  - Empat kondisi: hijau "Undangan valid", biru "Sebagian sudah masuk" (dengan riwayat "2 pax masuk 18.42 · total 2 dari 4"), kuning "Jatah habis", merah "Kode tidak dikenal" (dengan tombol "Catat sebagai walk-in"). Stepper bawaan = sisa pax.
+  - Kelebihan pax: admin bisa menaikkan stepper melewati sisa, lalu muncul dialog konfirmasi dan entri ditandai "kelebihan". Panitia biasa dibatasi sampai sisa pax dan diminta memanggil admin.
+  - Scan sama dalam 4 detik diabaikan. Jendelanya bergeser: QR yang terus di depan kamera tidak memicu ulang.
+  - Bunyi (WebAudio, dibuka saat sentuhan pertama untuk iOS) dan getar (Android) untuk detect/ok/peringatan/galat.
+  - Daftar "Baru masuk" 8 terakhir (realtime, dimuat ulang 1,5 detik setelah langganan aktif) dan tombol "Batalkan: <nama>" untuk check-in terakhir dari HP ini.
+  - Form walk-in: nama, pax (stepper), meja opsional (dipisah koma).
+  - Kalau konfirmasi ditolak MELEBIHI_JATAH karena HP lain baru check-in tamu yang sama, kartu dimuat ulang dengan sisa terbaru dan pesan "Data baru berubah". Kalau jaringan putus, "coba lagi" memakai request id yang sama sehingga tidak tercatat dobel.
+
+Test:
+- `tests/db/check_in.test.ts` (23 test): kondisi dasar, kelebihan (panitia ditolak, admin lolos), kode tidak dikenal, pax tidak valid, idempoten, lookup, void, walk-in, RLS/anon/bukan panitia, format kode. **Race condition:**
+  1. A memegang kunci (transaksi belum commit), B memindai QR yang sama. Diperiksa bahwa B benar-benar menunggu kunci (`pg_stat_activity` pid B = `Lock`), lalu ditolak MELEBIHI_JATAH setelah A commit.
+  2. Dua scan penuh bersamaan: tepat satu yang berhasil.
+  3. 12 koneksi sekaligus masing-masing 1 pax pada jatah 8: tepat 8 masuk.
+  4. Dua konfirmasi kelebihan oleh admin bersamaan: keduanya masuk, yang kedua ditandai.
+  5. Request id yang sama dikirim bersamaan dari dua koneksi: tercatat sekali.
+  Test berhenti dengan pesan jelas kalau DB yang tersambung bukan DB proyek ini (pengaman port).
+- `tests/unit/scan-logic.test.ts` (8 test): normalisasi kode, klasifikasi 4 kondisi, stepper, deduper 4 detik, pesan galat.
+- Uji ujung ke ujung (Chrome headless milik sistem, viewport 390×844, kamera palsu berupa video Y4M berisi QR, server dev bersama + Supabase lokal, login OTP lewat Mailpit, data `[CONTOH E2E]` dihapus setelahnya): **15/15 lulus**. Yang dicakup: kamera otomatis membaca QR (jalur jsQR, sama dengan iPhone), stepper = sisa, konfirmasi 2 dari 4, QR yang tetap terlihat tidak memicu ulang, ketik kode → sebagian, panitia tidak bisa melebihi, jatah habis, kode tidak dikenal → walk-in (meja B2, 3 pax), batal walk-in, kamera mati setelah pindah ke /tamu, dan admin menambah kelebihan pax dengan konfirmasi.
+
+Hasil terakhir: typecheck dan lint bersih; `npm test` 89/89; `npm run test:db` 64/64 (5 file) saat dijalankan sendiri. Kalau dijalankan bersamaan dengan sesi lain, sempat ada timeout karena koneksi DB menumpuk. Sekarang koneksi test M4 ditutup setiap selesai satu test.
+
+Keputusan M4:
+- Kelebihan pax **hanya admin** (PRD 6.3; masih menunggu jawaban pemilik, lihat "Perlu keputusan pemilik" no. 1).
+- "Batalkan" hanya untuk check-in terakhir yang dibuat HP ini (bukan HP lain), supaya panitia di pintu lain tidak saling membatalkan.
+- Membatalkan check-in walk-in sekaligus menghapus reservasi walk-in-nya (sama seperti prototipe), supaya rekap walk-in tidak berisi reservasi 0 pax.
+- Walk-in dicatat ke acara pertama (`events` urut `created_at`), sesuai "satu instalasi = satu acara" di v1.
+- Konfirmasi memakai `<dialog>` di halaman, bukan `window.confirm`.
+
+Cara menguji:
+1. Otomatis: `npm test`, `npm run test:db` (jalankan saat sesi lain tidak sedang memakai DB).
+2. Di HP: ikuti `docs/M4-uji-hp.md` (HTTPS lewat tunnel `cloudflared`, berisi 13 langkah uji untuk Android dan iPhone).
+
+Sisa:
+1. Uji di Android Chrome dan iPhone Safari sungguhan (izin kamera, bunyi, getar, foto QR, dua HP bersamaan).
+2. Opsional: kurangi bias kecil pemilihan karakter di `gen_guest_code` (256 mod 31, temuan M6) dengan rejection sampling. Perlu `db reset` lokal oleh M1.

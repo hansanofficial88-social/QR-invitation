@@ -287,7 +287,7 @@ export default function ScanClient() {
 
   // ---- tampilan ----------------------------------------------------------
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-4 text-[17px]" onPointerDown={unlockAudio}>
+    <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 text-[17px]" onPointerDown={unlockAudio}>
       <h1 className="sr-only">Scan pintu masuk</h1>
       <div className="grid gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {/* Kamera */}
@@ -354,7 +354,7 @@ export default function ScanClient() {
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={12}
-              className="min-h-12 min-w-0 flex-1 rounded-xl border-2 border-neutral-300 bg-white px-3 font-mono text-lg uppercase tracking-widest text-neutral-900 dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
+              className="min-h-12 min-w-0 flex-1 rounded-xl border-2 border-neutral-300 bg-white px-3 font-mono text-lg uppercase tracking-widest text-neutral-900 placeholder:font-sans placeholder:normal-case placeholder:tracking-normal dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
             />
             <button
               type="submit"
