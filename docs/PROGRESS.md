@@ -42,8 +42,8 @@ Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `np
 
 ## Masalah yang belum beres
 - **Perlu keputusan pemilik (mengubah aturan PRD):**
-  1. Siapa yang boleh memaksa tambah pax saat jatah habis? PRD 6.3 menulis "Admin", PRD 8.2 menulis "setelah panitia mengonfirmasi". Sekarang (0400_m4): **hanya admin**.
-  2. Menghapus tamu yang sudah check-in ikut menghapus riwayat check-in-nya (`on delete cascade`), sehingga rekap pax hadir berkurang. Perlu dilarang, atau diganti hapus-lunak?
+  1. ~~Siapa yang boleh memaksa tambah pax?~~ **Dijawab pemilik (22 Des): hanya admin.** Sudah sesuai 0400_m4; PRD 8.2 disamakan.
+  2. ~~Hapus tamu yang sudah check-in?~~ **Dijawab pemilik (22 Des): dilarang.** Ditegakkan di DB oleh migrasi `0600_m6_larang_hapus_tamu_hadir.sql` (galat `TAMU_SUDAH_CHECKIN`, test `tests/db/m6_hapus_tamu.test.ts`). Sisa: M1 menerapkan 0600 ke DB lokal; M2 menyesuaikan UI /tamu dan test `m2_tamu`.
   3. Menambah akun panitia: belum ada layar. Sekarang lewat seed/SQL lokal. Perlu menu "Panitia" di /pengaturan (di luar PRD)?
 - `npm run test:db` dari beberapa sesi bersamaan bisa timeout (DB lokal sama). Jalankan bergantian.
 - `npm run build` lolos (22 Des, dijalankan sesi M5: 56 detik, 9 route, tanpa peringatan). Build itu memakai working tree yang masih berisi perubahan M2 yang belum di-commit; ulangi setelah semua sesi commit.
@@ -166,7 +166,7 @@ Keputusan M6:
 
 ### Langkah sebelum hari H
 **Keputusan pemilik (secepatnya)**
-1. Jawab 3 pertanyaan di "Masalah yang belum beres" (siapa boleh memaksa kelebihan pax; hapus tamu yang sudah check-in; cara menambah akun panitia).
+1. Jawab pertanyaan sisa di "Masalah yang belum beres": cara menambah akun panitia (kelebihan pax dan hapus tamu sudah dijawab 22 Des).
 2. Setujui deploy dan migrasi remote. Ikuti `docs/DEPLOY.md`, termasuk SMTP sendiri supaya kode login terkirim.
 
 **H-7 sampai H-3**
