@@ -6,6 +6,7 @@ Diperbarui: 22 Desember 2026
 - **M1** (22 Des 2026): setup proyek, Supabase lokal, perbaikan skema, migrasi lokal, login panitia, layout mobile-first. Detail di bagian "M1" di bawah.
 - **M2** (22 Des 2026): CRUD tamu, cari/filter, impor CSV/tempel dengan pratinjau, 100 tamu contoh. Detail di bagian "M2" di bawah.
 - **M4** (22 Des 2026): halaman /scan, check-in atomik, walk-in, batal check-in, test race condition. Lolos di lokal; uji di HP sungguhan masih tersisa. Detail di bagian "M4" di bawah.
+- **M6** (22 Des 2026): audit keamanan, PWA, cek 360px, simulasi gladi bersih, panduan panitia, langkah deploy, dan daftar langkah sebelum hari H. Detail di bagian "M6" di bawah.
 
 ## Sedang dikerjakan
 - M2 sampai M6 dikerjakan oleh sesi paralel (lihat bagian masing-masing di bawah).
@@ -128,31 +129,66 @@ Catatan kecil yang tidak diubah:
 - Setiap perubahan memicu ambil ulang seluruh `guest_status`. Untuk ratusan tamu ini ringan; kalau tamu ribuan dan HP dashboard banyak, perlu ditinjau lagi (jumlah tamu masih pertanyaan terbuka di PRD).
 - Zona waktu WIB ditetapkan di kode. Kalau venue di luar WIB, perlu diubah.
 
-## M6: gladi, audit keamanan, PWA, dokumen (sesi M6, berjalan paralel)
-Status: bagian yang tidak bergantung pada sesi lain sudah selesai dan di-commit. **Menunggu M1** (deps vitest/pg, `npm run gladi`, metadata PWA di layout, Supabase lokal jalan) untuk menjalankan test, simulasi gladi, dan cek tampilan 360px.
+## M6: gladi, audit keamanan, PWA, dokumen (selesai)
+Status: **selesai** (22 Des 2026, 17:1x). Semua test lolos, simulasi gladi bersih, dokumen siap. Deploy dan migrasi remote **belum** dijalankan (menunggu persetujuan pemilik).
 
-Sudah ada:
-- PWA: `src/app/manifest.ts` (start_url `/scan`, standalone, portrait, theme `#0f172a`) dan ikon `public/icons/*` (192, 512, maskable 512, apple-touch 180), dibuat dengan `node scripts/pwa/buat-ikon.mjs` tanpa dependensi.
-- `scripts/gladi/simulasi.mjs`: 30 check-in dari 2 "HP" lewat API (login OTP → `lookup_code` → `check_in` dengan `request_id`). Skenarionya mencakup 15 tamu tunggal, 6 rombongan yang masuk 2 gelombang di HP berbeda, 2 walk-in, kirim ulang request (harus tidak dobel), scan QR yang sama bersamaan di 2 HP (harus tepat 1 tercatat), jatah habis, kode tidak dikenal, dan batal check-in lalu catat ulang. Diperiksa: tepat 30 check-in aktif, pax per tamu sesuai rencana, rekap HP-1 = HP-2, waktu scan sampai tercatat < 5 detik. Hanya mau jalan di Supabase lokal; data `[CONTOH GLADI]` dihapus di akhir.
-- `tests/db/m6_keamanan.test.ts`: matriks RLS per peran (anon, login bukan staff, panitia, admin) untuk events/guests/checkins/staff/guest_status, ditambah cek struktural: semua tabel RLS on, tidak ada policy `true`, view `security_invoker`, fungsi definer mengunci `search_path` dan tidak bisa dipanggil anon, tidak ada hak TRUNCATE untuk anon/authenticated, `lookup_code` tidak mengirim No. WA.
-- `docs/PANDUAN-PANITIA.md` (scan, walk-in, batal check-in, masalah umum) dan `docs/DEPLOY.md` (Vercel + Supabase remote; **belum dijalankan**, wajib persetujuan pemilik).
+Hasil akhir (diulang setelah semua sesi memperbaiki temuan, DB lokal sedang sepi):
+| Pemeriksaan | Hasil |
+|---|---|
+| `npm run typecheck` | bersih |
+| `npm run lint` | bersih |
+| `npm test` | 89/89 lolos |
+| `npm run test:db` | 64/64 lolos (5 file, termasuk `m6_keamanan` 21 test) |
+| `npm run gladi` | **bersih**: 30 check-in dari 2 HP, 0 dobel, rekap kedua HP sama (62 orang), p95 189 ms, terlama 264 ms |
+| Cek tampilan 360px (`scripts/m6/cek-tampilan.mjs`) | `/login`, `/scan`, `/tamu`, `/`, `/pengaturan` lolos untuk admin & panitia, terang & gelap. `/tamu/cetak`: tidak bisa digeser lagi; tersisa 1 temuan kontras di mode gelap (lihat bawah) |
+| PWA | `/manifest.webmanifest` dan 4 ikon bisa diambil tanpa login; meta `theme-color`, `apple-touch-icon`, `apple-mobile-web-app-*`, `viewport-fit=cover` ada |
 
-Hasil audit statis (sebelum test dijalankan):
-- Lolos: tidak ada secret/service role di `src/` (hanya `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY`); `.env*` di-ignore kecuali `.env.example`; isi QR hanya `CHK:<KODE>` (M3, ada tesnya); client tidak menulis `checkins` langsung; tidak ada `dangerouslySetInnerHTML`; server action pengaturan cek peran admin; ekspor CSV tidak memuat No. WA.
-- Dilaporkan ke M1: hak TRUNCATE default Supabase untuk anon/authenticated belum dicabut (TRUNCATE melewati RLS; tidak terjangkau lewat PostgREST, tapi perlu dicabut sebagai pertahanan berlapis). Komentar port Mailpit di seed salah.
-- Dilaporkan ke M4: kontras teks putih di `orange-600` (3.56:1) dan `amber-600` (3.19:1) di /scan, dan `text-neutral-500` di mode gelap (3.78:1). Target AA 4.5:1.
-- Dilaporkan ke M2/M3/M5: beberapa tombol/tautan teks di bawah 44px (`min-h-8` atau tanpa tinggi minimum).
-- Catatan, bukan celah: panitia bisa membatalkan check-in siapa pun lewat `void_checkin` (UI hanya menawarkan check-in terakhir dari HP sendiri; jejak `voided_by` tersimpan). Panitia bisa membaca No. WA tamu lewat `guests`. Pemilihan karakter di `gen_guest_code` sedikit bias (256 mod 31), dampaknya bisa diabaikan.
+Yang dibuat M6:
+- PWA: `src/app/manifest.ts` (start_url `/scan`, standalone, portrait, theme `#cc3a10`) dan `public/icons/*` (192, 512, maskable 512, apple-touch 180) dari `node scripts/pwa/buat-ikon.mjs`. Tanpa service worker: Chrome Android dan Safari iOS tetap bisa "Add to Home Screen". Mode offline memang di luar v1 (PRD 9).
+- `scripts/gladi/simulasi.mjs` (`npm run gladi`): 30 check-in dari 2 HP lewat API (login OTP → `lookup_code` → `check_in` dengan `request_id`), dengan skenario rombongan 2 gelombang di HP berbeda, walk-in, kirim ulang request, QR sama dipindai 2 HP bersamaan, jatah habis, kode tidak dikenal, dan batal lalu catat ulang. Hanya mau jalan di Supabase lokal; data `[CONTOH GLADI]` dihapus di akhir (sudah dicek: 0 sisa).
+- `tests/db/m6_keamanan.test.ts`: matriks RLS per peran (anon, login bukan staff, panitia, admin) + cek struktural (RLS on di semua tabel, tidak ada policy `true`, view `security_invoker`, fungsi definer mengunci `search_path` dan tertutup untuk anon, tidak ada TRUNCATE untuk anon/authenticated, `lookup_code` tidak mengirim No. WA).
+- `scripts/m6/cek-tampilan.mjs`: Chrome headless 360px, hanya GET, memeriksa geser samping, target sentuh 44 px, dan kontras WCAG AA di mode terang & gelap. Screenshot ditulis ke folder sementara.
+- `docs/PANDUAN-PANITIA.md` (login, scan, walk-in, batal check-in, masalah umum; label sama dengan UI) dan `docs/DEPLOY.md` (Vercel + Supabase remote).
+
+Audit keamanan:
+- Lolos: tidak ada secret/service role di `src/`; `.env*` di-ignore (kecuali `.env.example`); isi QR hanya `CHK:<KODE>`; client tidak pernah menulis `checkins` langsung; tidak ada `dangerouslySetInnerHTML`; server action pengaturan cek peran admin; ekspor CSV tanpa No. WA; email bukan panitia ditolak saat login.
+- Sudah diperbaiki sesi pemilik: hak TRUNCATE dicabut (M1); kontras tombol /scan (M4); warna aksen `#ff4a1c` → `#cc3a10` (M1); nama tamu tak terbaca di mode gelap /tamu (M2); tombol < 44 px (M2, M3, M5); /tamu/cetak bisa digeser di HP (M3).
+- Catatan, bukan celah: panitia bisa membatalkan check-in siapa pun lewat `void_checkin` (UI hanya menawarkan check-in terakhir dari HP sendiri; `voided_by` tercatat). Panitia bisa membaca No. WA lewat tabel `guests`. `gen_guest_code` sedikit bias (256 mod 31), dampaknya bisa diabaikan.
+
+Masih terbuka (kecil):
+- /tamu/cetak mode gelap: teks petunjuk cetak 2.47:1 dan tombol "Cetak" hitam di latar gelap. Sudah dilaporkan ke M3.
+- Scan pertama tiap HP setelah login bisa 2–3 detik saat mesin sibuk (permintaan pertama sesi baru); berikutnya < 0,5 detik. Query `lookup_code` sendiri 2 ms (pakai index). Solusinya scan pemanasan, lihat daftar hari H.
+- `npm run test:db` dari beberapa sesi bersamaan bisa timeout; saat sepi selalu lolos.
 
 Keputusan M6:
-- Simulasi gladi lewat API Supabase (bukan SQL langsung) supaya RLS, RPC, dan login OTP ikut teruji seperti di HP asli.
-- Ikon digambar sendiri lewat script (tanpa logo brand; logo masih pertanyaan terbuka di PRD 9).
+- Gladi lewat API Supabase (bukan SQL langsung) supaya RLS, RPC, dan login OTP ikut teruji seperti di HP asli.
+- Ikon digambar sendiri lewat script tanpa logo (kartu juga netral, sesuai jawaban pemilik ke M3).
 
-Sisa untuk menutup M6:
-1. Setelah M1 siap: `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:db` (termasuk m6_keamanan), `npm run gladi` bersih.
-2. Cek tampilan 360px di /scan, /tamu, /, /pengaturan, /login (DevTools mode HP), dan cek manifest di Lighthouse/Application.
-3. Cek ulang langkah login di PANDUAN-PANITIA.md dengan halaman /login M1 yang sudah jadi.
-4. Tutup PROGRESS dengan daftar langkah sebelum hari H.
+### Langkah sebelum hari H
+**Keputusan pemilik (secepatnya)**
+1. Jawab 3 pertanyaan di "Masalah yang belum beres" (siapa boleh memaksa kelebihan pax; hapus tamu yang sudah check-in; cara menambah akun panitia).
+2. Setujui deploy dan migrasi remote. Ikuti `docs/DEPLOY.md`, termasuk SMTP sendiri supaya kode login terkirim.
+
+**H-7 sampai H-3**
+3. Deploy ke Vercel + Supabase remote (setelah disetujui). Jalankan pemeriksaan di DEPLOY.md bagian 6 di Android **dan** iPhone.
+4. Buat akun admin dan semua panitia di remote, lalu pastikan tiap panitia bisa login dari HP-nya sendiri.
+5. Impor daftar tamu asli, cek pratinjau, dan pastikan tidak ada nama `[CONTOH]` di remote.
+6. Bagikan kartu QR (WA atau cetak). Untuk cetak: kertas A4, skala 100%.
+
+**H-2 sampai H-1 (gladi di URL asli)**
+7. Gladi dengan 3–5 kartu uji bertanda `[UJI]` di 2+ HP: scan, rombongan bertahap, walk-in, batal check-in, scan bersamaan. Cocokkan angka rekap di 2 HP.
+8. Hapus tamu `[UJI]` beserta check-in-nya, lalu pastikan rekap kembali 0.
+9. Bagikan `docs/PANDUAN-PANITIA.md` (cetak 1 lembar per meja pintu) dan isi nomor admin di bagian akhirnya.
+10. Cek sinyal/Wi-Fi di titik pintu. Kalau lemah, siapkan hotspot cadangan.
+
+**Hari H, sebelum pintu dibuka**
+11. Semua HP: login, "Tambahkan ke layar utama", buka Scan, izinkan kamera, naikkan volume, baterai penuh + power bank.
+12. **Scan pemanasan**: tiap HP memindai 1 kartu uji lalu membatalkannya, supaya scan pertama tamu tidak lambat.
+13. Admin standby dengan akun admin (untuk kelebihan pax dan pembatalan check-in lama).
+14. Ekspor CSV rekap sebagai cadangan sebelum pintu dibuka, lalu setiap ±1 jam.
+
+**Setelah acara**
+15. Ekspor CSV final, cabut akses panitia (hapus baris `staff`), dan hapus data tamu sesuai kebijakan privasi (lihat DEPLOY.md bagian 8).
 
 ## M3: Kode dan kartu QR + lembar cetak (sesi M3, berjalan paralel)
 Status: **selesai di lingkungan lokal**, termasuk uji ujung ke ujung di aplikasi. Yang tersisa hanya uji manual dengan HP dan printer sungguhan (lihat "Sisa").
