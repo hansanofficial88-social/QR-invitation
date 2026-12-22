@@ -44,7 +44,7 @@ Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `np
 - Keputusan pemilik (diteruskan lewat sesi M6, 22 Des):
   1. Memaksa tambah pax saat jatah habis: **hanya admin** (sesuai `0400_m4`; PRD 8.2 sudah disamakan).
   2. Tamu yang sudah check-in **tidak boleh dihapus** (`0600_m6`, galat `TAMU_SUDAH_CHECKIN`). Sudah diterapkan ke DB lokal.
-- **Masih perlu keputusan pemilik:** cara menambah akun panitia. Belum ada layar; sekarang lewat seed/SQL lokal. Perlu menu "Panitia" di /pengaturan (di luar PRD)?
+- ~~Cara menambah akun panitia?~~ **Dijawab pemilik (22 Des): cukup lewat SQL**, tanpa menu di /pengaturan. Perintahnya (lihat, tambah, ubah peran, cabut) ada di `docs/DEPLOY.md` bagian 4.
 - `npm run test:db` dari beberapa sesi bersamaan bisa timeout (DB lokal sama). Jalankan bergantian.
 - `npm run build` lolos (22 Des, dijalankan sesi M5: 56 detik, 9 route, tanpa peringatan). Build itu memakai working tree yang masih berisi perubahan M2 yang belum di-commit; ulangi setelah semua sesi commit.
 - Belum diuji di HP sungguhan; uji M1 dilakukan lewat HTTP dengan user-agent HP (ekstensi Chrome tidak tersambung).
@@ -167,7 +167,7 @@ Keputusan M6:
 
 ### Langkah sebelum hari H
 **Keputusan pemilik (secepatnya)**
-1. Jawab pertanyaan sisa di "Masalah yang belum beres": cara menambah akun panitia (kelebihan pax dan hapus tamu sudah dijawab 22 Des).
+1. ~~Pertanyaan terbuka~~: semua sudah dijawab pemilik 22 Des (kelebihan pax hanya admin; tamu hadir tidak bisa dihapus; akun panitia lewat SQL).
 2. Setujui deploy dan migrasi remote. Ikuti `docs/DEPLOY.md`, termasuk SMTP sendiri supaya kode login terkirim.
 
 **H-7 sampai H-3**

@@ -82,6 +82,29 @@ where email in ('panitia1@domain-anda.com', 'panitia2@domain-anda.com');
 
 Akun yang tidak ada di tabel `staff` bisa menerima kode login tetapi tidak bisa membaca data apa pun.
 
+Akun panitia **hanya dikelola lewat SQL** (keputusan pemilik, 22 Des 2026); tidak ada layar khusus di aplikasi. Perintah yang sering dipakai, jalankan di **SQL Editor**:
+
+```sql
+-- Lihat siapa saja yang punya akses
+select u.email, s.role, s.display_name
+from public.staff s join auth.users u on u.id = s.user_id
+order by s.role, u.email;
+
+-- Tambah 1 panitia (buat dulu user-nya di Authentication → Users, langkah 1)
+insert into public.staff (user_id, role, display_name)
+select id, 'panitia', 'Nama Panitia' from auth.users where email = 'panitia3@domain-anda.com';
+
+-- Naikkan jadi admin / turunkan jadi panitia
+update public.staff set role = 'admin'
+where user_id = (select id from auth.users where email = 'panitia3@domain-anda.com');
+
+-- Cabut akses (langsung tidak bisa membaca data; riwayat check-in-nya tetap tersimpan)
+delete from public.staff
+where user_id = (select id from auth.users where email = 'panitia3@domain-anda.com');
+```
+
+Email harus ditulis persis sama (huruf kecil). Kalau `insert` menghasilkan `INSERT 0 0`, artinya user dengan email itu belum dibuat di langkah 1.
+
 ## 5. Deploy ke Vercel  ⚠️ butuh persetujuan pemilik
 
 1. Vercel → **Add New → Project** → impor repo ini. Framework: Next.js (terdeteksi otomatis).
