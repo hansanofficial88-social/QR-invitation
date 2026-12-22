@@ -17,9 +17,26 @@
 // bersamaan), dan kedua perangkat melihat rekap yang sama.
 import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { registerHooks } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createClient } from "@supabase/supabase-js";
-import { classify, createDeduper, defaultPax, errorCode } from "../../src/lib/scan/logic.ts";
-import { computeTotals } from "../../src/lib/rekap.ts";
+
+// Kode aplikasi memakai alias "@/..." (tsconfig). Petakan ke src/... supaya Node
+// bisa memuat logika /scan dan rekap yang sama persis dengan yang dipakai HP.
+const SRC = fileURLToPath(new URL("../../src/", import.meta.url));
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier.startsWith("@/")) {
+      const base = SRC + specifier.slice(2);
+      const file = [".ts", ".tsx", "/index.ts"].map((ext) => base + ext).find(existsSync);
+      if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
+    }
+    return next(specifier, context);
+  },
+});
+const { classify, createDeduper, defaultPax, errorCode } = await import("../../src/lib/scan/logic.ts");
+const { computeTotals } = await import("../../src/lib/rekap.ts");
 
 const KEEP = process.argv.includes("--simpan");
 const TAG = "[CONTOH GLADI]";
@@ -28,8 +45,14 @@ const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 
 // ---------------------------------------------------------------------------
 function localEnv() {
-  let url = process.env.SUPABASE_URL;
-  let anon = process.env.SUPABASE_ANON_KEY;
+  // Urutan: env shell → .env.local (dibuat saat setup lokal) → `npx supabase status`.
+  try {
+    process.loadEnvFile(new URL("../../.env.local", import.meta.url));
+  } catch {
+    /* .env.local tidak wajib */
+  }
+  let url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  let anon = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let service = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anon || !service) {
     let out = "";
@@ -103,6 +126,7 @@ async function scanAndConfirm(dev, qrText, paxOverride) {
   const frames = [0, 120, 260].map((ms) => dev.dedupe.accept(qrText, t0 + ms));
   if (frames.filter(Boolean).length !== 1) fail(`${dev.name}: QR yang sama diproses ${frames.filter(Boolean).length}x dalam 4 detik`);
   const g = await lookup(dev, qrText);
+  const tLookup = performance.now();
   const state = classify(g);
   if (state === "unknown" || state === "full") return { state, guest: g };
   const pax = paxOverride ?? defaultPax(g);
@@ -110,7 +134,8 @@ async function scanAndConfirm(dev, qrText, paxOverride) {
   const row = await checkIn(dev, qrText, pax, requestId);
   const ms = performance.now() - t0;
   dev.times.push(ms);
-  return { state, guest: g, row, requestId, pax, ms };
+  const detail = `lookup ${Math.round(tLookup - t0)} + check_in ${Math.round(performance.now() - tLookup)}`;
+  return { state, guest: g, row, requestId, pax, ms, detail };
 }
 
 // ---------------------------------------------------------------------------
@@ -170,7 +195,7 @@ async function main() {
     const r = await scanAndConfirm(dev, qr(g));
     if (r.state !== "valid") fail(`${g.name}: status awal ${r.state}, seharusnya valid`);
     expected.set(g.id, expected.get(g.id) + r.pax);
-    step(`${dev.name} ${g.code} ${g.name} · ${r.pax} pax · ${Math.round(r.ms)} ms`);
+    step(`${dev.name} ${g.code} ${g.name} · ${r.pax} pax · ${Math.round(r.ms)} ms${r.ms > 1000 ? ` (${r.detail})` : ""}`);
 
     // Tiap tamu ke-5: jaringan putus lalu HP mengirim ulang permintaan yang sama.
     if (i % 5 === 4) {
@@ -185,12 +210,12 @@ async function main() {
     const first = devs[i % 2], second = devs[(i + 1) % 2];
     const r1 = await scanAndConfirm(first, qr(g), 2);
     expected.set(g.id, expected.get(g.id) + 2);
-    step(`${first.name} ${g.code} ${g.name} · gelombang 1: 2 dari 4 pax · ${Math.round(r1.ms)} ms`);
+    step(`${first.name} ${g.code} ${g.name} · gelombang 1: 2 dari 4 pax · ${Math.round(r1.ms)} ms${r1.ms > 1000 ? ` (${r1.detail})` : ""}`);
     const r2 = await scanAndConfirm(second, qr(g));
     if (r2.state !== "partial") fail(`${g.name}: gelombang 2 terbaca ${r2.state}, seharusnya partial`);
     if (r2.pax !== 2) fail(`${g.name}: stepper gelombang 2 = ${r2.pax}, seharusnya sisa 2`);
     expected.set(g.id, expected.get(g.id) + r2.pax);
-    step(`${second.name} ${g.code} ${g.name} · gelombang 2: sisa ${r2.pax} pax · ${Math.round(r2.ms)} ms`);
+    step(`${second.name} ${g.code} ${g.name} · gelombang 2: sisa ${r2.pax} pax · ${Math.round(r2.ms)} ms${r2.ms > 1000 ? ` (${r2.detail})` : ""}`);
   }
 
   // Jatah habis: HP-1 memindai rombongan yang sudah lengkap -> layar "jatah habis", tidak dicatat.
@@ -254,7 +279,7 @@ async function main() {
     const r = await scanAndConfirm(B, qr(g));
     if (r.state !== "valid") fail(`${g.name}: setelah dibatalkan terbaca ${r.state}, seharusnya valid lagi`);
     expected.set(g.id, r.pax);
-    step(`${B.name} ${g.code} ${g.name} · ${r.pax} pax (setelah batal) · ${Math.round(r.ms)} ms`);
+    step(`${B.name} ${g.code} ${g.name} · ${r.pax} pax (setelah batal) · ${Math.round(r.ms)} ms${r.ms > 1000 ? ` (${r.detail})` : ""}`);
   }
 
   // ---- Pemeriksaan akhir ----------------------------------------------------
