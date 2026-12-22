@@ -3,19 +3,53 @@
 Diperbarui: 22 Desember 2026
 
 ## Milestone selesai
-- (belum ada)
+- **M1** (22 Des 2026): setup proyek, Supabase lokal, perbaikan skema, migrasi lokal, login panitia, layout mobile-first. Detail di bagian "M1" di bawah.
 
 ## Sedang dikerjakan
-- **M1**: setup Next.js + TypeScript + Tailwind, Supabase lokal, perbaikan skema, migrasi lokal, login panitia, layout mobile-first (Scan / Tamu / Rekap / Pengaturan).
+- M2 sampai M6 dikerjakan oleh sesi paralel (lihat bagian masing-masing di bawah).
+
+## M1: fondasi (selesai)
+Sudah ada:
+- Next.js 16.5 (App Router) + TypeScript + Tailwind 4. `next.config.ts` tanpa Cache Components.
+- Supabase lokal (`supabase/config.jsonc`), port **554xx** (543xx dipakai proyek lain di mesin ini): API 55421, DB 55422, Mailpit 55424. Signup mati. Email login berisi kode OTP 6 digit (`supabase/templates/magic_link.html`).
+- Migrasi `0002_m1_perbaikan_skema.sql`: tabel `staff` (admin | panitia) + `is_staff()` / `is_admin()`; RLS per peran (baca: anggota staff; tulis events/guests: admin; checkins: baca saja, tulis lewat fungsi M4); anon dicabut semua termasuk TRUNCATE; `updated_at` + trigger; nama tamu tidak boleh kosong; view `guest_status` dibuat ulang dengan kolom eksplisit. `check_in` versi 0001 dicabut, diganti versi aman di `0400_m4`.
+- Seed `supabase/seed/00_m1_dasar.sql` (DATA CONTOH): acara `[CONTOH] Grand Opening`, `admin@contoh.test` (admin), `panitia@contoh.test` (panitia).
+- Login `/login`: email → kode 6 digit → masuk (`signInWithOtp` dengan `shouldCreateUser: false`, lalu `verifyOtp`). Pesan galat bahasa Indonesia. `src/proxy.ts` mengalihkan semua route ke `/login?next=…` kecuali `/login`, `/auth/*`, dan aset/ikon/manifest. Keluar: `POST /auth/keluar`.
+- Layout: bilah atas oranye + tombol Keluar, nav bawah 4 menu (Scan / Tamu / Rekap / Pengaturan), target sentuh ≥ 44 px, safe-area iPhone, `print:hidden`. `PageShell` untuk judul halaman.
+- Kontrak untuk sesi lain: `src/lib/supabase/{client,server}.ts` → `createClient()`, `src/lib/auth.ts` → `getStaff()`, `src/lib/supabase/database.types.ts` (`npm run db:types`), `tests/db/helpers.ts` → `withRole()`.
+- Test: `src/lib/{login,routes}.test.ts`, `tests/db/m1_rls.test.ts` (13 test RLS per peran), `scripts/cek-login-m1.mjs` (uji asap login + 4 menu via HTTP dengan UA HP).
+
+Cara menguji M1:
+1. `npx supabase start` lalu `npx supabase db reset` (lokal saja).
+2. Salin `.env.example` ke `.env.local`, isi `NEXT_PUBLIC_SUPABASE_ANON_KEY` dari `npx supabase status`.
+3. `npm run dev -- -H 0.0.0.0`, buka `http://<IP-laptop>:3000` di HP (satu Wi-Fi). Masuk dengan `admin@contoh.test`; kodenya ada di Mailpit `http://127.0.0.1:55424`.
+4. Otomatis: `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:db`, dan `node --env-file=.env.local scripts/cek-login-m1.mjs`.
+
+Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `npm run test:db` 64/64 (5 file), uji asap login lolos.
 
 ## Keputusan yang diambil
-- Repo git dibuat di folder ini (`main`). Identitas commit diset lokal di repo.
+- Repo git dibuat di folder ini (`main`), identitas commit diset lokal di repo. Belum ada remote.
+- Login memakai **kode OTP lewat email** (bagian dari opsi "magic link email" di PRD 8.4), bukan tautan, supaya bisa dipakai di HP tanpa pindah aplikasi. PIN acara tidak dibuat.
+- Hanya user di tabel `staff` yang bisa membaca data. Login yang bukan panitia ditolak (signup mati, `shouldCreateUser: false`).
+- Perbaikan skema dibuat sebagai migrasi baru (`0002`), bukan mengubah `0001`, supaya urutan dengan `0400_m4` jelas.
+- Nomor migrasi per milestone: M1 0002–0099, M2 0200, M3 0300, M4 0400, M5 0500, M6 0600. Seed per file di `supabase/seed/*.sql`.
+- Supabase lokal hemat memori: Studio, storage, edge runtime, analytics dimatikan di config. Versi image dipatok di `supabase/.temp/*-version` (tidak di-commit) supaya memakai image yang sudah ada; di mesin lain CLI akan mengunduh versi terbaru.
+- `@types/node` dinaikkan ke ^24 (syarat vitest 5). Config vitest berekstensi `.mts`.
+- Satu server dev bersama untuk semua sesi (memori mesin ±8 GB, sering tersisa < 500 MB).
 
 ## Masalah yang belum beres
-- (belum ada)
+- **Perlu keputusan pemilik (mengubah aturan PRD):**
+  1. Siapa yang boleh memaksa tambah pax saat jatah habis? PRD 6.3 menulis "Admin", PRD 8.2 menulis "setelah panitia mengonfirmasi". Sekarang (0400_m4): **hanya admin**.
+  2. Menghapus tamu yang sudah check-in ikut menghapus riwayat check-in-nya (`on delete cascade`), sehingga rekap pax hadir berkurang. Perlu dilarang, atau diganti hapus-lunak?
+  3. Menambah akun panitia: belum ada layar. Sekarang lewat seed/SQL lokal. Perlu menu "Panitia" di /pengaturan (di luar PRD)?
+- `npm run test:db` dari beberapa sesi bersamaan bisa timeout (DB lokal sama). Jalankan bergantian.
+- `npm run build` belum dijalankan (memori tipis, menunggu sesi lain selesai).
+- Belum diuji di HP sungguhan; uji M1 dilakukan lewat HTTP dengan user-agent HP (ekstensi Chrome tidak tersambung).
 
 ## Langkah berikutnya
-- Selesaikan M1.
+- Pemilik menjawab 3 pertanyaan di atas.
+- Sesi M2–M6 menutup milestone masing-masing memakai server dev bersama (antrean M2 → M3 → M5 → M6).
+- Setelah semua sesi selesai: `npm run build` sekali, lalu uji di HP sungguhan.
 
 ## M2: CRUD tamu + impor CSV (sesi M2, berjalan paralel dengan M1)
 Status: kode selesai, **menunggu fondasi M1** (klien Supabase, auth, PageShell, vitest, test:db) untuk verifikasi ujung ke ujung.
