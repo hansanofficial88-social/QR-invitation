@@ -49,11 +49,17 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
   const [event, setEvent] = useState<EventInfo | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // Nomor urut permintaan: jawaban lama (mis. dari realtime) tidak boleh menimpa yang lebih baru.
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
     try {
-      setRows(await listGuests());
+      const data = await listGuests();
+      if (seq !== loadSeq.current) return;
+      setRows(data);
       setLoadError(null);
     } catch (e) {
+      if (seq !== loadSeq.current) return;
       setLoadError(e instanceof Error ? e.message : String(e));
     }
   }, []);
@@ -94,17 +100,18 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
       const g = await createGuest(data);
       say(`${data.name} ditambahkan, kode ${g.code}.`);
     }
-    setEditing(null);
+    // Muat ulang dulu, baru tutup form: daftar yang terlihat sudah memuat perubahan.
     await load();
+    setEditing(null);
   }
 
   async function remove() {
     const g = editing?.guest;
     if (!g) return;
     await deleteGuest(g.id);
+    await load();
     setEditing(null);
     say(`${g.name} dihapus.`);
-    await load();
   }
 
   async function doImport(list: GuestInput[]) {
