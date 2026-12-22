@@ -50,7 +50,6 @@ Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `np
 - Belum diuji di HP sungguhan; uji M1 dilakukan lewat HTTP dengan user-agent HP (ekstensi Chrome tidak tersambung).
 
 ## Langkah berikutnya
-- Pemilik menjawab pertanyaan cara menambah panitia.
 - Sesi M2–M6 menutup milestone masing-masing memakai server dev bersama (antrean M2 → M3 → M5 → M6).
 - Setelah semua sesi selesai: `npm run build` sekali lagi dari tree yang bersih, lalu uji di HP sungguhan.
 
