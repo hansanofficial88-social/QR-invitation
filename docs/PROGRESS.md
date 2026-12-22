@@ -8,6 +8,28 @@ Diperbarui: 22 Desember 2026
 - **M4** (22 Des 2026): halaman /scan, check-in atomik, walk-in, batal check-in, test race condition. Lolos di lokal; uji di HP sungguhan masih tersisa. Detail di bagian "M4" di bawah.
 - **M6** (22 Des 2026): audit keamanan, PWA, cek 360px, simulasi gladi bersih, panduan panitia, langkah deploy, dan daftar langkah sebelum hari H. Detail di bagian "M6" di bawah.
 
+## Verifikasi lokal menyeluruh (22 Des 2026, 18.2x–18.3x)
+Dijalankan dari tree bersih (commit 8cacd62), Supabase lokal dengan migrasi 0001, 0002, 0400, 0600 terpasang.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `npm run typecheck`, `npm run lint` | bersih |
+| `npm test` | 89/89 |
+| `npm run test:db` (5 kali) | 72/72 di 4 dari 5 putaran. Putaran gagal: lihat catatan di bawah |
+| `npm run gladi` | bersih: 30 check-in, 2 HP, 0 dobel, p95 85 ms; data gladi terhapus (0 sisa) |
+| `npm run build` | lolos (14 detik), 9 route |
+| `scripts/cek-login-m1.mjs` (server produksi :3100) | semua lolos |
+| `scripts/m6/cek-tampilan.mjs` 360px | 22/22 lolos |
+
+Catatan `test:db` yang tidak stabil (belum diperbaiki):
+- `m6_keamanan` afterAll gagal sekali dengan `checkins_scanned_by_fkey`: hapus `auth.users` ditolak karena masih ada check-in yang `scanned_by`-nya user test. Kemungkinan besar karena file yang sama dijalankan bersamaan dari sesi lain (UUID user test tetap). Akar masalahnya FK `checkins.scanned_by` (dan `voided_by`) tanpa `on delete set null`. Usulan: migrasi kecil `on delete set null`, atau cleanup test menghapus check-in milik user test dulu.
+- Saat mesin sibuk (putaran 75 detik, normalnya 11 detik): test "12 HP bersamaan" timeout 20 detik, dan test realtime mengukur 4,99 detik (target < 3 detik). Masalah beban mesin, bukan logika.
+
+Temuan kecil lain:
+- Rekap menampilkan dua angka meja yang berbeda: kartu "Meja terisi 0 / 80" (jumlah `table_count`) dan "Per meja (0 terisi dari 72)" (nomor meja unik). Bisa membingungkan panitia; perlu keputusan pemilik soal definisi meja.
+- Tamu undangan boleh `table_count = 0` ("4 pax · 0 meja" di data contoh), padahal PRD bilang jumlah meja wajib dengan bawaan 1.
+- DB lokal masih berisi 1 tamu `[CONTOH E2E] Rombongan` (3K6JDJ) sisa uji M4, padahal tercatat sudah dihapus. Dibiarkan (bukan buatan sesi ini).
+
 ## Sedang dikerjakan
 - M2 sampai M6 dikerjakan oleh sesi paralel (lihat bagian masing-masing di bawah).
 
