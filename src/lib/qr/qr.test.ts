@@ -186,3 +186,12 @@ describe("lembar cetak A4", () => {
     expect(parseIds(null)).toEqual([]);
   });
 });
+
+describe("pratinjau layar", () => {
+  it("lembar A4 diperkecil agar muat di HP 360px, tidak diperbesar di laptop", async () => {
+    const { previewScale, SHEET_PX } = await import("./sheet");
+    expect(SHEET_PX).toBeCloseTo(793.7, 0);
+    expect(previewScale(360) * SHEET_PX).toBeLessThanOrEqual(360 - 16 + 0.01);
+    expect(previewScale(1440)).toBe(1);
+  });
+});

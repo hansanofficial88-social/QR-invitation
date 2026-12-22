@@ -2,11 +2,11 @@
 // Lembar cetak kartu QR (M3): A4 tegak, 3 × 4 = 12 kartu (52,5 × 70 mm) per halaman,
 // dengan garis potong putus-putus. Kartu memakai renderer yang sama dengan unduhan PNG.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { renderCardPng } from "@/lib/qr/browser";
 import type { CardEvent, CardGuest } from "@/lib/qr/format";
-import { CARDS_PER_PAGE, PRINT_CSS, SELECTION_KEY, chunk, paginate, parseIds, SHEET } from "@/lib/qr/sheet";
+import { CARDS_PER_PAGE, PRINT_CSS, SELECTION_KEY, chunk, paginate, parseIds, previewScale, SHEET } from "@/lib/qr/sheet";
 import { getEvent } from "@/lib/tamu/api";
 
 type Row = CardGuest & { id: string };
@@ -49,6 +49,15 @@ export default function CetakClient() {
   const [total, setTotal] = useState<number | null>(null);
   const [filtered, setFiltered] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scale, setScale] = useState(1);
+
+  // Pratinjau A4 menyesuaikan lebar layar HP (hanya di layar, bukan saat cetak).
+  useEffect(() => {
+    const fit = () => setScale(previewScale(document.documentElement.clientWidth));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,7 +143,7 @@ export default function CetakClient() {
         )}
       </div>
 
-      <div className="cetak-pages">
+      <div className="cetak-pages" style={{ "--pratinjau": scale } as CSSProperties}>
         {pages.map((page, i) => (
           <section key={i} className="cetak-sheet" aria-label={`Halaman ${i + 1}`}>
             <div className="cetak-grid">

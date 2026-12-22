@@ -11,6 +11,14 @@ export const SHEET = {
   cardPx: 620,
 } as const;
 
+/** Lebar A4 dalam px CSS (96 dpi). */
+export const SHEET_PX = (SHEET.pageW / 25.4) * 96;
+
+/** Skala pratinjau supaya lembar A4 muat di layar (maks. 1, sisakan 16 px). */
+export function previewScale(viewportWidth: number): number {
+  return Math.min(1, Math.max(0.2, (viewportWidth - 16) / SHEET_PX));
+}
+
 export const CARDS_PER_PAGE = SHEET.cols * SHEET.rows; // 12
 
 /** Bagi daftar ke halaman berisi 12 kartu. */
@@ -39,11 +47,14 @@ export const SELECTION_KEY = "cetak-kartu-ids";
 /** CSS lembar cetak (dipakai CetakClient dan uji cetak PDF). */
 export const PRINT_CSS = `
 @page { size: A4 portrait; margin: 0; }
-.cetak-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 0 0 32px; overflow-x: auto; }
+.cetak-root { width: 100%; max-width: 100vw; min-width: 0; }
+.cetak-pages { display: block; padding: 0 8px 32px; overflow-x: auto; }
+/* Pratinjau di layar sempit: lembar diperkecil (--pratinjau diatur CetakClient); ukuran cetak tidak berubah. */
+@media screen { .cetak-sheet { zoom: var(--pratinjau, 1); } }
 .cetak-sheet {
   width: ${SHEET.pageW}mm; height: ${SHEET.pageH}mm; background: #fff; color: #000;
   box-shadow: 0 1px 6px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center;
-  flex: none; box-sizing: border-box;
+  box-sizing: border-box; margin: 0 auto 24px;
 }
 .cetak-grid {
   display: grid;
@@ -63,8 +74,8 @@ export const PRINT_CSS = `
   body * { visibility: hidden; }
   .cetak-root, .cetak-root * { visibility: visible; }
   .cetak-root { position: absolute; left: 0; top: 0; }
-  .cetak-pages { display: block; padding: 0; gap: 0; overflow: visible; }
-  .cetak-sheet { box-shadow: none; break-after: page; page-break-after: always; }
+  .cetak-pages { padding: 0; overflow: visible; }
+  .cetak-sheet { zoom: 1; margin: 0; box-shadow: none; break-after: page; page-break-after: always; }
   .cetak-sheet:last-child { break-after: auto; page-break-after: auto; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
