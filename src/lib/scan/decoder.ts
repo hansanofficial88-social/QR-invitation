@@ -88,12 +88,18 @@ export async function createDecoder(): Promise<QrDecoder> {
   return {
     engine: "jsqr",
     async fromVideo(video) {
-      if (!video.videoWidth) return null;
-      const { w, h } = fit(video.videoWidth, video.videoHeight, MAX_SIDE_VIDEO);
-      if (canvas.width !== w) canvas.width = w;
-      if (canvas.height !== h) canvas.height = h;
-      cx.drawImage(video, 0, 0, w, h);
-      return readCanvas(w, h, false);
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) return null;
+      // Ambil kotak tengah saja: itu yang terlihat di layar (object-cover,
+      // wadah persegi) dan tempat bingkai bidik. Resolusi QR jadi hampir dua
+      // kali lipat dibanding memperkecil seluruh frame 16:9 ke 640 px.
+      const side = Math.min(vw, vh);
+      const d = Math.min(side, MAX_SIDE_VIDEO);
+      if (canvas.width !== d) canvas.width = d;
+      if (canvas.height !== d) canvas.height = d;
+      cx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, d, d);
+      return readCanvas(d, d, false);
     },
     fromFile,
   };

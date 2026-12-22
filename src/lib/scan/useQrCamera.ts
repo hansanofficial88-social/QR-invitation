@@ -19,6 +19,10 @@ export function useQrCamera(onText: (text: string) => void) {
   const wantOnRef = useRef(true); // panitia ingin kamera menyala (tidak mematikan manual)
   const onTextRef = useRef(onText);
   const startingRef = useRef(false);
+  // Naik setiap kamera dimatikan/dinyalakan. Tick dan start lama yang masih
+  // menunggu (await) melihat angkanya sudah berubah lalu berhenti, jadi tidak
+  // ada dua loop pembaca berjalan bersamaan.
+  const genRef = useRef(0);
   const [status, setStatus] = useState<CameraStatus>("idle");
   const [engine, setEngine] = useState<QrDecoder["engine"] | null>(null);
   const [message, setMessage] = useState("");
@@ -34,6 +38,7 @@ export function useQrCamera(onText: (text: string) => void) {
   }, []);
 
   const stopTracks = useCallback(() => {
+    genRef.current++;
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -43,19 +48,20 @@ export function useQrCamera(onText: (text: string) => void) {
   }, []);
 
   const loop = useCallback(() => {
+    const gen = genRef.current;
     const tick = async () => {
       const v = videoRef.current;
       const dec = decoderRef.current;
-      if (!streamRef.current || !v || !dec) return;
+      if (gen !== genRef.current || !streamRef.current || !v || !dec) return;
       try {
         if (v.readyState >= 2) {
           const text = await dec.fromVideo(v);
-          if (text) onTextRef.current(text);
+          if (text && gen === genRef.current) onTextRef.current(text);
         }
       } catch {
         /* frame gagal dibaca: lanjut ke frame berikutnya */
       }
-      if (streamRef.current) {
+      if (gen === genRef.current && streamRef.current) {
         timerRef.current = setTimeout(tick, dec.engine === "native" ? INTERVAL_NATIVE : INTERVAL_JSQR);
       }
     };
@@ -88,12 +94,25 @@ export function useQrCamera(onText: (text: string) => void) {
         return;
       }
       streamRef.current = stream;
+      const gen = genRef.current;
+      // Kamera putus di tengah jalan (dipakai aplikasi lain, izin dicabut):
+      // jangan biarkan layar membeku dengan status "on".
+      stream.getVideoTracks().forEach((t) =>
+        t.addEventListener("ended", () => {
+          if (streamRef.current !== stream) return;
+          stopTracks();
+          setStatus("error");
+          setMessage("Kamera terputus. Ketuk Nyalakan kamera untuk mencoba lagi.");
+        }),
+      );
       const v = videoRef.current;
       if (v) {
         v.srcObject = stream;
         await v.play().catch(() => {});
       }
       await getDecoder();
+      // Dimatikan / halaman disembunyikan selagi menunggu play() atau decoder.
+      if (gen !== genRef.current || streamRef.current !== stream) return;
       setStatus("on");
       setMessage("");
       loop();
@@ -112,7 +131,7 @@ export function useQrCamera(onText: (text: string) => void) {
     } finally {
       startingRef.current = false;
     }
-  }, [getDecoder, loop]);
+  }, [getDecoder, loop, stopTracks]);
 
   const stop = useCallback(() => {
     wantOnRef.current = false;
@@ -131,14 +150,23 @@ export function useQrCamera(onText: (text: string) => void) {
         void start();
       }
     };
-    const onPageHide = () => stopTracks();
+    const onPageHide = () => {
+      stopTracks();
+      setStatus("idle");
+    };
+    // Kembali lewat tombol back (bfcache, terutama iOS): nyalakan lagi.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted && wantOnRef.current && !document.hidden) void start();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       clearTimeout(t);
       wantOnRef.current = false;
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       stopTracks(); // keluar dari /scan: kamera mati
     };
   }, [start, stopTracks]);

@@ -281,11 +281,21 @@ Test:
 Hasil terakhir: typecheck dan lint bersih; `npm test` 89/89; `npm run test:db` 64/64 (5 file) saat dijalankan sendiri. Kalau dijalankan bersamaan dengan sesi lain, sempat ada timeout karena koneksi DB menumpuk. Sekarang koneksi test M4 ditutup setiap selesai satu test.
 
 Keputusan M4:
-- Kelebihan pax **hanya admin** (PRD 6.3; masih menunggu jawaban pemilik, lihat "Perlu keputusan pemilik" no. 1).
+- Kelebihan pax **hanya admin**. Sudah diputuskan pemilik 22 Des 2026 (PRD 6.3 dan 8.2 sekarang sama).
 - "Batalkan" hanya untuk check-in terakhir yang dibuat HP ini (bukan HP lain), supaya panitia di pintu lain tidak saling membatalkan.
 - Membatalkan check-in walk-in sekaligus menghapus reservasi walk-in-nya (sama seperti prototipe), supaya rekap walk-in tidak berisi reservasi 0 pax.
 - Walk-in dicatat ke acara pertama (`events` urut `created_at`), sesuai "satu instalasi = satu acara" di v1.
 - Konfirmasi memakai `<dialog>` di halaman, bukan `window.confirm`.
+
+Cek ulang kamera (22 Des 2026, atas permintaan pemilik). Perbaikan di `useQrCamera.ts` dan `decoder.ts`:
+- Matikan lalu nyalakan kamera dengan cepat bisa membuat dua loop pembaca berjalan bersamaan (tick lama masih menunggu `detect`). Sekarang tiap nyala/mati menaikkan nomor generasi, dan tick atau start lama berhenti sendiri.
+- Kalau kamera dimatikan atau halaman disembunyikan saat masih menunggu `play()`/decoder, status tidak lagi keliru menjadi "on".
+- Kamera yang terputus (track `ended`, misalnya dipakai aplikasi lain) kini menampilkan "Kamera terputus" dan tombol nyalakan lagi, bukan layar beku.
+- `pagehide` mengubah status ke idle, dan kembali lewat tombol back (bfcache iOS, `pageshow` persisted) menyalakan kamera lagi.
+- jsQR hanya membaca kotak tengah frame (bagian yang terlihat di layar persegi dan tempat bingkai bidik). Resolusi QR jadi sekitar 1,8 kali, sehingga QR yang kecil atau jauh lebih mudah terbaca di iPhone.
+- Video disembunyikan dengan `opacity-0` (bukan `display:none`) selama menyala, karena Safari bisa tidak memutar video yang `display:none`.
+- Uji ujung ke ujung sekarang 17/17 lulus. Tambahan: matikan/nyalakan 4 kali cepat lalu tidak ada kamera tersisa, dan setelah nyala lagi hanya 1 kamera aktif.
+- Sesi M3 juga memastikan kartu QR M3 terbaca di /scan (kamera, kartu miring 8–10°, jsQR) dan lewat "Ambil foto QR".
 
 Cara menguji:
 1. Otomatis: `npm test`, `npm run test:db` (jalankan saat sesi lain tidak sedang memakai DB).

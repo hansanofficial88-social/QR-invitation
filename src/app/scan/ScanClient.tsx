@@ -298,7 +298,7 @@ export default function ScanClient() {
               playsInline
               muted
               autoPlay
-              className={`absolute inset-0 h-full w-full object-cover ${cam.status === "on" ? "" : "hidden"}`}
+              className={`absolute inset-0 h-full w-full object-cover ${cam.status === "on" ? "" : "opacity-0"}`}
             />
             {cam.status === "on" ? (
               <>
