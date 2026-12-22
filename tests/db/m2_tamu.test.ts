@@ -52,14 +52,17 @@ describe("M2 tamu", () => {
   it("impor atomik: satu baris ditolak database, tidak ada yang tersimpan", async () => {
     await withRole("admin", async (c: Q) => {
       const ev = await firstEventId(c);
-      const before = (await c.query("select count(*)::int n from guests")).rows[0].n as number;
-      const rows = contoh().slice(0, 5);
+      // Hitung hanya baris bertanda unik: file test lain boleh commit tamu secara paralel.
+      const tag = `[CONTOH] atomik-${Date.now()}-${Math.random().toString(36).slice(2)} `;
+      const rows = contoh()
+        .slice(0, 5)
+        .map((r) => ({ ...r, name: tag + r.name }));
       rows[3] = { ...rows[3], pax: 0 };
       await c.query("savepoint s");
-      await expect(insertMany(c, ev, rows)).rejects.toThrow();
+      await expect(insertMany(c, ev, rows)).rejects.toThrow(/pax/);
       await c.query("rollback to savepoint s");
-      const after = (await c.query("select count(*)::int n from guests")).rows[0].n as number;
-      expect(after).toBe(before);
+      const after = await c.query("select count(*)::int n from guests where name like $1", [tag + "%"]);
+      expect(after.rows[0].n).toBe(0);
     });
   });
 
