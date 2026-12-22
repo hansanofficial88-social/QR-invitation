@@ -1,0 +1,40 @@
+{
+  "name": "qr-checkin-tamu",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:db": "vitest run -c vitest.db.config.ts",
+    "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
+    "seed:tamu": "node scripts/seed-tamu-contoh.mjs",
+    "gladi": "node scripts/gladi/simulasi.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "jsqr": "^1.4.0",
+    "next": "16.5.3",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "supabase": "^3.7.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
