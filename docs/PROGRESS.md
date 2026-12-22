@@ -137,7 +137,7 @@ Hasil pemeriksaan:
 - `tests/db/rekap_realtime.test.ts` lolos 3/3 (0,53–0,99 detik). Temuan saat debugging: status `SUBSCRIBED` datang **sebelum** `postgres_changes` siap (pesan sistem "Subscribed to PostgreSQL" menyusul ±1 detik). Perubahan di celah itu tidak dikirim, jadi dashboard kini mengambil ulang data saat pesan itu tiba. Test juga hanya menghitung event untuk tamunya sendiri, karena test DB sesi lain bisa berjalan bersamaan.
 - `npm run build` belum dijalankan: memori mesin tipis dan dev server dipakai bergantian (antrean M1 → M2 → M3 → M5 → M6).
 
-Pemeriksaan ulang ("apa yang kurang"), diperbaiki di f6abe90:
+Pemeriksaan ulang ("apa yang kurang"), diperbaiki di e7d324d:
 - Pratinjau kartu di /pengaturan sekarang digambar dengan `drawCard` milik M3 (sama persis dengan unduhan dan lembar cetak). Sebelumnya tiruan HTML yang tidak menampilkan teks bawaan saat teks kartu dikosongkan.
 - Rekap hanya menghitung tamu acara aktif (acara pertama, sama seperti /pengaturan dan `walk_in`), supaya data acara lain tidak tercampur. Ada pesan jelas bila acara belum diatur.
 - `/` mengalihkan user yang login tapi bukan panitia ke /login (sama seperti /tamu). Sebelumnya mereka melihat rekap kosong yang menyesatkan.
