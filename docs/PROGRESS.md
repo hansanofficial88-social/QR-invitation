@@ -40,7 +40,7 @@ Sisa untuk menutup M2 (setelah M1 siap):
 3. Uji edit dan hapus lewat UI.
 
 ## M5: Rekap realtime + ekspor CSV + /pengaturan (sesi M5, berjalan paralel dengan M1)
-Status: logika selesai dan dites; UI selesai ditulis, **menunggu fondasi M1** (klien Supabase, `getStaff`, `PageShell`, vitest, Supabase lokal) untuk typecheck, lint, build, dan uji realtime.
+Status: **kode dan test selesai**. Uji realtime lolos di Supabase lokal (dua "tab" memegang angka sama 0,5–1,0 detik setelah check-in, 3 dari 3 percobaan; + debounce 300 ms tetap < 3 detik). Tersisa: cek tampilan di dev server bersama dan buka CSV di Excel sungguhan.
 
 Sudah ada:
 - `src/lib/rekap.ts`: agregasi murni dari view `guest_status`: pax hadir/diundang (+ kelebihan), reservasi check-in/total, meja terisi/dipesan, walk-in (reservasi + pax), total orang di dalam; ringkasan per kategori dan per meja; `filterRows`/`sortRows`/`filterOptions` (cari nama/kode/meja/kategori/keterangan tanpa peduli huruf besar dan aksen); format jam WIB. Dipakai juga oleh M2.
@@ -57,10 +57,15 @@ Keputusan M5:
 - Pax undangan, reservasi, dan meja hanya menghitung undangan; walk-in dihitung terpisah. Meja terisi = `table_count` dari reservasi yang sudah check-in minimal 1 orang. Di ringkasan per meja, reservasi dengan beberapa meja dihitung di setiap mejanya.
 - Realtime memakai "event → ambil ulang view", bukan menghitung delta di client: lebih sederhana dan tidak bisa salah hitung saat check-in dibatalkan.
 
-Sisa untuk menutup M5 (setelah M1 siap):
-1. `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run test:db` lolos.
-2. Buka `/` di dua tab/HP, scan di `/scan`, pastikan angka sama < 3 detik.
-3. Buka CSV hasil ekspor di Excel (Excel tidak terpasang di mesin pengembangan ini, jadi belum dicek di Excel sungguhan).
+Hasil pemeriksaan:
+- `npm test`: 89 test lolos (37 milik M5). Lint dan typecheck bersih untuk semua file M5.
+- `tests/db/rekap_realtime.test.ts` lolos 3/3 (0,53–0,99 detik). Temuan saat debugging: status `SUBSCRIBED` datang **sebelum** `postgres_changes` siap (pesan sistem "Subscribed to PostgreSQL" menyusul ±1 detik). Perubahan di celah itu tidak dikirim, jadi dashboard kini mengambil ulang data saat pesan itu tiba. Test juga hanya menghitung event untuk tamunya sendiri, karena test DB sesi lain bisa berjalan bersamaan.
+- `npm run build` belum dijalankan: memori mesin tipis dan dev server dipakai bergantian (antrean M1 → M2 → M3 → M5 → M6).
+
+Sisa untuk menutup M5:
+1. Giliran dev server bersama: buka `/` di dua tab, check-in di `/scan`, cek `/pengaturan` sebagai admin dan panitia.
+2. Buka CSV hasil ekspor di Excel sungguhan (Excel tidak terpasang di mesin pengembangan). Kalau Excel Anda berbahasa Inggris, pilih format "koma" sebelum ekspor.
+3. `npm run build` saat mesin tidak dipakai sesi lain.
 
 ## M6: gladi, audit keamanan, PWA, dokumen (sesi M6, berjalan paralel)
 Status: bagian yang tidak bergantung pada sesi lain sudah selesai dan di-commit. **Menunggu M1** (deps vitest/pg, `npm run gladi`, metadata PWA di layout, Supabase lokal jalan) untuk menjalankan test, simulasi gladi, dan cek tampilan 360px.
