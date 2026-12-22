@@ -41,16 +41,16 @@ Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `np
 - Satu server dev bersama untuk semua sesi (memori mesin ±8 GB, sering tersisa < 500 MB).
 
 ## Masalah yang belum beres
-- **Perlu keputusan pemilik (mengubah aturan PRD):**
-  1. ~~Siapa yang boleh memaksa tambah pax?~~ **Dijawab pemilik (22 Des): hanya admin.** Sudah sesuai 0400_m4; PRD 8.2 disamakan.
-  2. ~~Hapus tamu yang sudah check-in?~~ **Dijawab pemilik (22 Des): dilarang.** Ditegakkan di DB oleh migrasi `0600_m6_larang_hapus_tamu_hadir.sql` (galat `TAMU_SUDAH_CHECKIN`, test `tests/db/m6_hapus_tamu.test.ts`). Sisa: M1 menerapkan 0600 ke DB lokal; M2 menyesuaikan UI /tamu dan test `m2_tamu`.
-  3. Menambah akun panitia: belum ada layar. Sekarang lewat seed/SQL lokal. Perlu menu "Panitia" di /pengaturan (di luar PRD)?
+- Keputusan pemilik (diteruskan lewat sesi M6, 22 Des):
+  1. Memaksa tambah pax saat jatah habis: **hanya admin** (sesuai `0400_m4`; PRD 8.2 sudah disamakan).
+  2. Tamu yang sudah check-in **tidak boleh dihapus** (`0600_m6`, galat `TAMU_SUDAH_CHECKIN`). Sudah diterapkan ke DB lokal.
+- **Masih perlu keputusan pemilik:** cara menambah akun panitia. Belum ada layar; sekarang lewat seed/SQL lokal. Perlu menu "Panitia" di /pengaturan (di luar PRD)?
 - `npm run test:db` dari beberapa sesi bersamaan bisa timeout (DB lokal sama). Jalankan bergantian.
 - `npm run build` lolos (22 Des, dijalankan sesi M5: 56 detik, 9 route, tanpa peringatan). Build itu memakai working tree yang masih berisi perubahan M2 yang belum di-commit; ulangi setelah semua sesi commit.
 - Belum diuji di HP sungguhan; uji M1 dilakukan lewat HTTP dengan user-agent HP (ekstensi Chrome tidak tersambung).
 
 ## Langkah berikutnya
-- Pemilik menjawab 3 pertanyaan di atas.
+- Pemilik menjawab pertanyaan cara menambah panitia.
 - Sesi M2–M6 menutup milestone masing-masing memakai server dev bersama (antrean M2 → M3 → M5 → M6).
 - Setelah semua sesi selesai: `npm run build` sekali lagi dari tree yang bersih, lalu uji di HP sungguhan.
 
