@@ -53,7 +53,7 @@ Ikuti kebijakan panitia soal tamu tanpa undangan. Aplikasi hanya mencatat, tidak
 Misalnya salah tamu, atau jumlah orangnya salah ketik:
 
 1. Lihat daftar **Baru masuk**.
-2. Tekan tombol merah **Batalkan: (nama tamu)**, lalu setujui pertanyaan yang muncul.
+2. Tekan tombol merah **Batalkan: (nama tamu)**, lalu tekan **Ya, lanjutkan**.
    Tombol ini membatalkan **check-in terakhir yang dicatat dari HP Anda sendiri**.
 3. Setelah dibatalkan, jatah tamu itu kembali seperti semula. Scan lagi QR-nya dan catat dengan jumlah yang benar.
 4. Walk-in yang dibatalkan akan hilang dari daftar.
