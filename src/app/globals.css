@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
-/* Warna mengikuti prototipe: aksen oranye, kontras tinggi, terang/gelap. */
+/* Warna mengikuti prototipe, digelapkan supaya lolos WCAG AA (4.5:1).
+   --accent: isian tombol/bilah dengan teks putih (5.02:1).
+   --accent-ink: teks berwarna aksen di atas latar halaman. */
 :root {
   --background: #ffffff;
   --foreground: #111111;
   --muted: #5d5d5d;
   --line: #e3e3e3;
   --soft: #f5f5f3;
-  --accent: #ff4a1c;
+  --accent: #cc3a10;
+  --accent-ink: #cc3a10;
   --ok: #11733b;
   --warn: #a35a00;
   --danger: #c8102e;
@@ -23,6 +26,7 @@
     --ok: #5ad48a;
     --warn: #ffb547;
     --danger: #ff6b6b;
+    --accent-ink: #ff7a52;
   }
 }
 
@@ -33,6 +37,7 @@
   --color-line: var(--line);
   --color-soft: var(--soft);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);

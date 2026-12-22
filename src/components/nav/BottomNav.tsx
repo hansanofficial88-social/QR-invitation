@@ -36,7 +36,7 @@ export default function BottomNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
-                  active ? "text-accent" : "text-muted"
+                  active ? "text-accent-ink" : "text-muted"
                 }`}
               >
                 <svg

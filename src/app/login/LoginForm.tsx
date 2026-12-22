@@ -72,7 +72,7 @@ export default function LoginForm({ next }: { next: string }) {
     <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 py-8">
       <div>
         <p className="text-sm text-muted">Check-in tamu undangan</p>
-        <h1 className="font-display text-5xl leading-none font-extrabold text-accent">Masuk panitia</h1>
+        <h1 className="font-display text-5xl leading-none font-extrabold text-accent-ink">Masuk panitia</h1>
       </div>
 
       {step === "email" ? (
