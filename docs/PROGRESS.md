@@ -45,13 +45,13 @@ Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `np
   2. Menghapus tamu yang sudah check-in ikut menghapus riwayat check-in-nya (`on delete cascade`), sehingga rekap pax hadir berkurang. Perlu dilarang, atau diganti hapus-lunak?
   3. Menambah akun panitia: belum ada layar. Sekarang lewat seed/SQL lokal. Perlu menu "Panitia" di /pengaturan (di luar PRD)?
 - `npm run test:db` dari beberapa sesi bersamaan bisa timeout (DB lokal sama). Jalankan bergantian.
-- `npm run build` belum dijalankan (memori tipis, menunggu sesi lain selesai).
+- `npm run build` lolos (22 Des, dijalankan sesi M5: 56 detik, 9 route, tanpa peringatan). Build itu memakai working tree yang masih berisi perubahan M2 yang belum di-commit; ulangi setelah semua sesi commit.
 - Belum diuji di HP sungguhan; uji M1 dilakukan lewat HTTP dengan user-agent HP (ekstensi Chrome tidak tersambung).
 
 ## Langkah berikutnya
 - Pemilik menjawab 3 pertanyaan di atas.
 - Sesi M2–M6 menutup milestone masing-masing memakai server dev bersama (antrean M2 → M3 → M5 → M6).
-- Setelah semua sesi selesai: `npm run build` sekali, lalu uji di HP sungguhan.
+- Setelah semua sesi selesai: `npm run build` sekali lagi dari tree yang bersih, lalu uji di HP sungguhan.
 
 ## M2: CRUD tamu + impor CSV (selesai)
 Status: **selesai**. Semua kriteria PRD M2 terpenuhi dan diuji lewat UI.
