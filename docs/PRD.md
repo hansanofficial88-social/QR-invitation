@@ -57,7 +57,7 @@ Angka ringkasan di dashboard:
 ### 6.1 Manajemen tamu (admin)
 - Tambah satu tamu lewat form.
 - **Impor massal** dari CSV atau tempel dari Excel/Google Sheets dengan format `data/tamu-template.csv`. Ada pratinjau, dan baris yang salah ditandai sebelum disimpan.
-- Edit dan hapus tamu. Menghapus akan mematikan QR-nya (dengan konfirmasi).
+- Edit dan hapus tamu. Menghapus akan mematikan QR-nya (dengan konfirmasi). **Tamu yang sudah check-in tidak bisa dihapus** (keputusan pemilik, 22 Des 2026); batalkan dulu check-in-nya kalau memang salah input.
 - Cari dan filter berdasarkan nama, kategori, meja, dan status hadir.
 
 ### 6.2 QR undangan
@@ -105,7 +105,7 @@ Tamu datang ──> tunjukkan QR ──> Panitia scan ──> cek status ─┤
 ## 8. Keputusan sementara (bisa diubah)
 
 1. **Rombongan boleh datang terpisah**: satu QR bisa di-scan berkali-kali sampai jatah pax habis. Setiap scan dicatat di tabel `checkins`.
-2. **Kelebihan pax** (datang lebih dari jatah): boleh masuk setelah panitia mengonfirmasi, dan ditandai di rekap.
+2. **Kelebihan pax** (datang lebih dari jatah): boleh masuk setelah **admin** mengonfirmasi, dan ditandai di rekap. Panitia biasa tidak bisa (keputusan pemilik, 22 Des 2026; sama dengan 6.3).
 3. **Banyak HP scanner**: data disimpan di Supabase dengan realtime supaya semua panitia melihat angka yang sama.
 4. **Login**: panitia masuk pakai PIN acara atau magic link email (Supabase Auth). Tanpa login, data tidak bisa dibaca.
 5. **Bahasa antarmuka**: Indonesia.
