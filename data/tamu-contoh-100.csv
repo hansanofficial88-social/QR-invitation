@@ -1,0 +1,101 @@
+﻿nama,pax,jumlah_meja,nomor_meja,kategori,no_wa,keterangan
+[CONTOH] Fajar Purnama,4,0,,Umum,081200000001,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Budi Santoso,3,0,,Umum,081200000002,DATA CONTOH - Vegetarian
+[CONTOH] CV Maju Contoh 3,10,2,"A1, A2",Mitra,081200000003,DATA CONTOH - Butuh kursi roda
+[CONTOH] Andi Gunawan,2,1,,Umum,081200000004,DATA CONTOH
+[CONTOH] Bpk/Ibu Ratna Santoso,3,1,A3,VIP,081200000005,DATA CONTOH - Butuh kursi roda
+[CONTOH] Hendra Rahmawati,1,1,A4,Umum,,DATA CONTOH
+[CONTOH] Putri Hakim,4,1,,Umum,081200000007,DATA CONTOH - Bawa anak kecil
+[CONTOH] Bayu Hidayat,3,1,A5,Umum,,DATA CONTOH
+[CONTOH] PT Sinar Contoh 9,6,1,A6,Mitra,081200000009,DATA CONTOH
+[CONTOH] Bpk/Ibu Joko Pratama,1,1,A7,VIP,081200000010,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Portal Berita Contoh (Wulan),1,1,A8,Media,081200000011,DATA CONTOH - Butuh kursi roda
+[CONTOH] Joko Siregar,1,0,,Umum,081200000012,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Rudi Lestari,1,0,,Umum,081200000013,DATA CONTOH - Vegetarian
+[CONTOH] Harian Contoh (Bayu),2,1,A9,Media,081200000014,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Maya Santoso,2,0,,Umum,,DATA CONTOH - Bawa anak kecil
+[CONTOH] Putri Rahmawati,1,1,A10,Umum,081200000016,DATA CONTOH - Vegetarian
+[CONTOH] Maya Hakim,4,0,,Umum,081200000017,DATA CONTOH - Bawa anak kecil
+[CONTOH] PT Nusantara Contoh 18,9,2,"A11, A12",Mitra,,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Andi Siregar,4,1,B1,Umum,,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Bpk/Ibu Agus Santoso,3,1,B2,VIP,081200000020,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Komunitas Contoh 21,7,2,"B3, B4",Mitra,081200000021,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Bpk/Ibu Rudi Saputra,1,1,B5,VIP,081200000022,DATA CONTOH - Bawa anak kecil
+[CONTOH] Budi Wijaya,1,0,,Umum,081200000023,DATA CONTOH
+[CONTOH] PT Nusantara Contoh 24,9,2,"B6, B7",Mitra,081200000024,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Bpk/Ibu Wulan Pratama,3,1,B8,VIP,,DATA CONTOH - Bawa anak kecil
+[CONTOH] Maya Halim,4,0,,Umum,081200000026,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Bayu Hakim,3,1,,Umum,081200000027,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Bpk/Ibu Agus Hidayat,2,1,B9,VIP,081200000028,DATA CONTOH - Vegetarian
+[CONTOH] Siti Kusuma,3,1,B10,Umum,,DATA CONTOH - Butuh kursi roda
+[CONTOH] Budi Saputra,4,1,B11,Umum,081200000030,DATA CONTOH - Butuh kursi roda
+[CONTOH] Harian Contoh (Agus),2,0,,Media,,DATA CONTOH
+[CONTOH] Bpk/Ibu Yusuf Hidayat,1,1,B12,VIP,081200000032,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Bpk/Ibu Maya Hidayat,3,1,C1,VIP,081200000033,DATA CONTOH - Vegetarian
+[CONTOH] Budi Pratama,1,1,C2,Umum,,DATA CONTOH
+[CONTOH] TV Contoh (Budi),2,1,C3,Media,081200000035,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Andi Nugroho,2,0,,Umum,081200000036,DATA CONTOH - Bawa anak kecil
+[CONTOH] Bayu Saputra,4,0,,Umum,081200000037,DATA CONTOH - Bawa anak kecil
+[CONTOH] Harian Contoh (Dewi),1,1,C4,Media,081200000038,DATA CONTOH
+[CONTOH] Andi Pratama,2,1,C5,Umum,081200000039,DATA CONTOH - Bawa anak kecil
+[CONTOH] Wulan Pratama,2,1,C6,Umum,081200000040,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Toko Contoh Jaya 41,10,2,"C7, C8",Mitra,081200000041,DATA CONTOH - Bawa anak kecil
+[CONTOH] Bpk/Ibu Agus Purnama,1,1,C9,VIP,081200000042,DATA CONTOH - Bawa anak kecil
+[CONTOH] Dewi Santoso,4,1,C10,Umum,081200000043,DATA CONTOH - Bawa anak kecil
+[CONTOH] Dimas Halim,3,1,C11,Umum,081200000044,DATA CONTOH - Bawa anak kecil
+[CONTOH] PT Sinar Contoh 45,5,1,C12,Mitra,081200000045,DATA CONTOH
+[CONTOH] PT Karya Contoh 46,9,2,"D1, D2",Mitra,081200000046,DATA CONTOH
+[CONTOH] Siti Hidayat,1,1,D3,Umum,081200000047,DATA CONTOH - Butuh kursi roda
+[CONTOH] Ayu Lestari,2,0,,Umum,081200000048,DATA CONTOH - Vegetarian
+[CONTOH] Ratna Rahmawati,2,0,,Umum,081200000049,DATA CONTOH - Bawa anak kecil
+[CONTOH] CV Maju Contoh 50,6,1,D4,Mitra,081200000050,DATA CONTOH - Butuh kursi roda
+[CONTOH] Dewi Purnama,4,1,D5,Umum,081200000051,DATA CONTOH - Butuh kursi roda
+[CONTOH] Harian Contoh (Rina),1,0,,Media,081200000052,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Ratna Rahmawati,1,0,,Umum,081200000053,DATA CONTOH
+[CONTOH] Bpk/Ibu Agus Santoso,2,1,D6,VIP,081200000054,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Rina Pratama,3,0,,Umum,,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Rudi Siregar,3,1,D7,Umum,081200000056,DATA CONTOH - Butuh kursi roda
+[CONTOH] Maya Halim,1,1,D8,Umum,081200000057,DATA CONTOH - Konfirmasi via WA
+[CONTOH] TV Contoh (Dewi),2,0,,Media,081200000058,DATA CONTOH - Bawa anak kecil
+[CONTOH] Bpk/Ibu Andi Wijaya,2,1,D9,VIP,,DATA CONTOH
+[CONTOH] Ayu Hakim,1,1,,Umum,081200000060,DATA CONTOH - Bawa anak kecil
+[CONTOH] Fajar Halim,1,0,,Umum,,DATA CONTOH - Vegetarian
+[CONTOH] Yayasan Contoh 62,7,2,"D10, D11",Mitra,081200000062,DATA CONTOH - Butuh kursi roda
+[CONTOH] TV Contoh (Yusuf),2,0,,Media,,DATA CONTOH
+[CONTOH] Rudi Gunawan,4,0,,Umum,081200000064,DATA CONTOH
+[CONTOH] Budi Gunawan,2,1,D12,Umum,081200000065,DATA CONTOH - Vegetarian
+[CONTOH] Dimas Rahmawati,3,0,,Umum,081200000066,DATA CONTOH
+[CONTOH] Bpk/Ibu Maya Wijaya,2,1,E1,VIP,,DATA CONTOH - Konfirmasi via WA
+[CONTOH] Bpk/Ibu Andi Lestari,1,1,E2,VIP,081200000068,DATA CONTOH - Bawa anak kecil
+[CONTOH] Andi Santoso,4,0,,Umum,081200000069,DATA CONTOH - Butuh kursi roda
+[CONTOH] Radio Contoh FM (Andi),1,0,,Media,081200000070,DATA CONTOH - Butuh kursi roda
+[CONTOH] Siti Purnama,4,0,,Umum,081200000071,DATA CONTOH
+[CONTOH] PT Sinar Contoh 72,4,1,E3,Mitra,081200000072,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Indah Hidayat,2,1,E4,Umum,081200000073,DATA CONTOH - Butuh kursi roda
+[CONTOH] Budi Saputra,1,1,,Umum,081200000074,DATA CONTOH - Butuh kursi roda
+[CONTOH] Rina Hidayat,3,0,,Umum,081200000075,DATA CONTOH - Vegetarian
+[CONTOH] TV Contoh (Agus),2,1,E5,Media,081200000076,DATA CONTOH
+[CONTOH] Maya Lestari,3,1,,Umum,,DATA CONTOH
+[CONTOH] CV Maju Contoh 78,7,2,"E6, E7",Mitra,081200000078,DATA CONTOH
+[CONTOH] Harian Contoh (Joko),2,1,E8,Media,081200000079,DATA CONTOH - Vegetarian
+[CONTOH] PT Karya Contoh 80,6,1,E9,Mitra,081200000080,DATA CONTOH - Bawa anak kecil
+[CONTOH] Portal Berita Contoh (Indah),1,1,E10,Media,,DATA CONTOH
+[CONTOH] Agus Nugroho,4,0,,Umum,081200000082,DATA CONTOH - Bawa anak kecil
+[CONTOH] Bayu Halim,3,1,E11,Umum,081200000083,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Toko Contoh Jaya 84,9,2,"E12, F1",Mitra,081200000084,DATA CONTOH
+[CONTOH] Putri Santoso,3,1,F2,Umum,,DATA CONTOH - Vegetarian
+[CONTOH] TV Contoh (Bayu),2,0,,Media,081200000086,DATA CONTOH
+[CONTOH] Putri Rahmawati,1,0,,Umum,081200000087,DATA CONTOH - Datang setelah 19.00
+[CONTOH] PT Sinar Contoh 88,7,2,"F3, F4",Mitra,081200000088,DATA CONTOH - Butuh kursi roda
+[CONTOH] PT Karya Contoh 89,8,2,"F5, F6",Mitra,,DATA CONTOH
+[CONTOH] Harian Contoh (Andi),2,1,F7,Media,,DATA CONTOH - Vegetarian
+[CONTOH] Rudi Saputra,1,0,,Umum,081200000091,DATA CONTOH - Bawa anak kecil
+[CONTOH] Bpk/Ibu Wulan Santoso,1,1,F8,VIP,081200000092,DATA CONTOH - Vegetarian
+[CONTOH] Rudi Santoso,3,0,,Umum,081200000093,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Lestari Purnama,1,0,,Umum,,DATA CONTOH
+[CONTOH] Rina Santoso,1,1,F9,Umum,081200000095,DATA CONTOH - Konfirmasi via WA
+[CONTOH] PT Nusantara Contoh 96,4,1,F10,Mitra,,DATA CONTOH
+[CONTOH] Dimas Kusuma,2,1,F11,Umum,081200000097,DATA CONTOH - Bawa anak kecil
+[CONTOH] Ayu Purnama,4,1,F12,Umum,081200000098,DATA CONTOH - Datang setelah 19.00
+[CONTOH] Bpk/Ibu Fajar Hakim,2,1,G1,VIP,081200000099,DATA CONTOH
+[CONTOH] Dimas Setiawan,4,1,,Umum,081200000100,DATA CONTOH - Konfirmasi via WA
