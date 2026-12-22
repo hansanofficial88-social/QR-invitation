@@ -4,6 +4,7 @@ Diperbarui: 22 Desember 2026
 
 ## Milestone selesai
 - **M1** (22 Des 2026): setup proyek, Supabase lokal, perbaikan skema, migrasi lokal, login panitia, layout mobile-first. Detail di bagian "M1" di bawah.
+- **M2** (22 Des 2026): CRUD tamu, cari/filter, impor CSV/tempel dengan pratinjau, 100 tamu contoh. Detail di bagian "M2" di bawah.
 
 ## Sedang dikerjakan
 - M2 sampai M6 dikerjakan oleh sesi paralel (lihat bagian masing-masing di bawah).
@@ -51,27 +52,41 @@ Hasil terakhir (22 Des, 16:5x): typecheck dan lint bersih, `npm test` 89/89, `np
 - Sesi M2–M6 menutup milestone masing-masing memakai server dev bersama (antrean M2 → M3 → M5 → M6).
 - Setelah semua sesi selesai: `npm run build` sekali, lalu uji di HP sungguhan.
 
-## M2: CRUD tamu + impor CSV (sesi M2, berjalan paralel dengan M1)
-Status: kode selesai, **menunggu fondasi M1** (klien Supabase, auth, PageShell, vitest, test:db) untuk verifikasi ujung ke ujung.
+## M2: CRUD tamu + impor CSV (selesai)
+Status: **selesai**. Semua kriteria PRD M2 terpenuhi dan diuji lewat UI.
 
 Sudah ada:
 - `src/lib/tamu/validate.ts`: validasi satu tamu (dipakai form dan impor). Nama dan pax wajib; jumlah meja bawaan 1; nomor meja dipisah koma/titik koma, huruf besar, unik; kategori baku (VIP/Mitra/Media/Umum) diseragamkan; No. WA dinormalkan (angka 0 depan yang dibuang Excel ditambahkan lagi dengan peringatan; angka ilmiah ditolak).
 - `src/lib/tamu/import.ts`: parser CSV/tempelan tanpa dependensi. Pemisah koma, `;` (Excel Indonesia), atau tab (tempel dari Excel/Sheets) terdeteksi otomatis. Header opsional; tanpa header, kolom dibaca berurutan sesuai `data/tamu-template.csv`. Ada alias nama kolom. Maksimal 2000 baris sekali impor.
 - `src/lib/tamu/api.ts`: list (view `guest_status`), tambah, edit, hapus, impor massal (satu insert, jadi atomik), dan realtime.
 - `src/app/tamu/page.tsx` + `src/components/tamu/*`: daftar mobile-first; cari; filter status hadir/kategori/meja (memakai `filterRows` dari `src/lib/rekap.ts`); form tambah/edit; hapus dengan dialog konfirmasi (peringatan ekstra bila tamu sudah check-in); impor (unggah CSV atau tempel) dengan pratinjau, baris salah ditandai merah dan peringatan kuning, lalu konfirmasi sebelum simpan. Tulis hanya untuk admin, panitia hanya melihat.
-- Integrasi M3: `KartuQrActions` di lembar edit, dan tautan "Cetak semua kartu" / "Cetak kartu (N)" ke `/tamu/cetak?ids=…`.
+- Integrasi M3: `KartuQrActions` di lembar edit, dan tautan "Cetak semua kartu" (`/tamu/cetak`) / "Cetak kartu (N)" saat filter aktif (id disimpan di `sessionStorage` dengan kunci `SELECTION_KEY`, lalu `/tamu/cetak?sel=1`; URL ratusan UUID kena error 431).
 - `scripts/seed-tamu-contoh.mjs` → `data/tamu-contoh-100.csv` (100 tamu, deterministik). Penanda data contoh: nama diawali `[CONTOH]`, keterangan `DATA CONTOH`, No. WA blok palsu `08120000xxxx`. Opsi `--sql` menulis `supabase/seed/10_m2_tamu.sql`, tapi **tidak** dibuat secara bawaan supaya daftar tetap kosong untuk uji impor lewat UI.
-- Test: `tests/unit/tamu-import.test.ts` (19 test, lolos dengan vitest sementara), `tests/db/m2_tamu.test.ts` (impor 100 dengan kode unik, impor atomik, edit/hapus + cascade check-in, RLS panitia/anon). Test DB belum dijalankan karena `tests/db/helpers.ts` dari M1 belum ada.
+- Test: `tests/unit/tamu-import.test.ts` (19 test) dan `tests/db/m2_tamu.test.ts` (5 test: impor 100 dengan kode unik, impor atomik, edit/hapus + cascade check-in, RLS panitia/anon). Test atomik menghitung baris bertanda unik, bukan total, supaya stabil saat file test lain berjalan paralel.
 
 Keputusan M2:
 - Kode undangan dibuat database (`gen_guest_code()` dari M4), tidak di client. M2 tidak butuh migrasi sendiri.
 - Impor menyimpan baris yang valid saja; baris salah dilewati dan disebutkan di dialog konfirmasi. Nama ganda hanya peringatan, bukan galat.
 - Kelas tombol/input didefinisikan di `src/components/tamu/ui.ts`, bukan di `globals.css` (milik M1).
 
-Sisa untuk menutup M2 (setelah M1 siap):
-1. `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:db` lolos.
-2. Login sebagai admin, buka /tamu, impor `data/tamu-contoh-100.csv` lewat UI → 100 tamu tampil.
-3. Uji edit dan hapus lewat UI.
+Hasil verifikasi (22 Des 2026):
+- `npm run typecheck` lolos; eslint bersih untuk file M2; `npm test` 89/89 lolos (semua milestone); test DB M2 5/5 lolos (3x berturut-turut).
+- Uji UI ujung ke ujung (Playwright headless, viewport 390x844, server dev bersama :3000, login admin@contoh.test lewat OTP Mailpit):
+  - Tempel dari Excel (tab, tanpa header): pratinjau menandai baris benar / salah ("dua" sebagai pax) / peringatan (WA tanpa 0), lalu ditutup tanpa simpan.
+  - Impor `data/tamu-contoh-100.csv`: pratinjau "100 siap disimpan, 5 peringatan, 309 pax", konfirmasi, "100 tamu berhasil disimpan". Di DB: 100 tamu, 100 kode unik.
+  - Cari "CV Maju" (3 cocok), filter Mitra + meja A1 (1), filter status Belum datang (100).
+  - Edit pax/meja/keterangan tersimpan dan kode tetap; pax kosong ditolak di form.
+  - Hapus: dialog konfirmasi, Batal tidak menghapus, "Ya, hapus" menghapus.
+  - Tambah lewat form: kode 6 karakter dibuat otomatis, kategori "vip" diseragamkan jadi VIP.
+- Bug yang ditemukan saat uji dan diperbaiki: form ditutup sebelum daftar selesai dimuat ulang, jadi daftar sesaat masih menampilkan data lama. Sekarang daftar dimuat ulang dulu, dan jawaban muat yang sudah usang diabaikan.
+- Isi DB lokal setelah uji: 100 tamu [CONTOH] (99 dari impor + "[CONTOH] Tamu Manual M2"), semuanya belum check-in. Dipakai M3 untuk uji kartu.
+
+Cara menguji ulang:
+1. `npm run seed:tamu` (membuat ulang `data/tamu-contoh-100.csv`).
+2. Login admin, buka /tamu, "Impor CSV / tempel", pilih file tersebut, cek pratinjau, Simpan, konfirmasi.
+3. Ketuk satu tamu untuk edit; tombol "Hapus" di lembar edit membuka konfirmasi.
+
+Catatan: `next dev` menampilkan tombol indikator "N" di pojok kiri bawah yang menutupi sebagian tombol "Batal"; hanya di mode dev.
 
 ## M5: Rekap realtime + ekspor CSV + /pengaturan (sesi M5, berjalan paralel dengan M1)
 Status: **kode dan test selesai**. Uji realtime lolos di Supabase lokal (dua "tab" memegang angka sama 0,5–1,0 detik setelah check-in, 3 dari 3 percobaan; + debounce 300 ms tetap < 3 detik). Tersisa: cek tampilan di dev server bersama dan buka CSV di Excel sungguhan.
