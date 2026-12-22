@@ -51,16 +51,18 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
 
   // Nomor urut permintaan: jawaban lama (mis. dari realtime) tidak boleh menimpa yang lebih baru.
   const loadSeq = useRef(0);
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<GuestStatusRow[] | null> => {
     const seq = ++loadSeq.current;
     try {
       const data = await listGuests();
-      if (seq !== loadSeq.current) return;
+      if (seq !== loadSeq.current) return null;
       setRows(data);
       setLoadError(null);
+      return data;
     } catch (e) {
-      if (seq !== loadSeq.current) return;
+      if (seq !== loadSeq.current) return null;
       setLoadError(e instanceof Error ? e.message : String(e));
+      return null;
     }
   }, []);
 
@@ -108,7 +110,14 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
   async function remove() {
     const g = editing?.guest;
     if (!g) return;
-    await deleteGuest(g.id);
+    try {
+      await deleteGuest(g.id);
+    } catch (e) {
+      // Mis. tamu baru saja di-scan di HP lain: muat ulang supaya form menampilkan status terbaru.
+      const fresh = (await load())?.find((x) => x.id === g.id);
+      if (fresh) setEditing({ guest: fresh });
+      throw e;
+    }
     await load();
     setEditing(null);
     say(`${g.name} dihapus.`);

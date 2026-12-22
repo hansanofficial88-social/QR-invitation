@@ -85,6 +85,8 @@ export function GuestForm({
       ) : null}
     </label>
   );
+  // Keputusan pemilik (PRD 6.1): tamu yang sudah check-in tidak bisa dihapus.
+  const sudahHadir = !!guest && guest.pax_in > 0;
   const cls = (k: FieldKey) => `${ui.input} ${errors[k] ? "border-red-500 ring-1 ring-red-500" : ""}`;
 
   return (
@@ -94,7 +96,7 @@ export function GuestForm({
         onClose={onClose}
         footer={
           <div className="flex gap-2">
-            {guest && (
+            {guest && !sudahHadir && (
               <button type="button" onClick={() => setConfirmDelete(true)} disabled={busy} className={`${ui.dangerOutline}`}>
                 Hapus
               </button>
@@ -149,6 +151,12 @@ export function GuestForm({
               ))}
             </ul>
           )}
+          {sudahHadir && (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="tidak-bisa-hapus">
+              Tamu ini sudah check-in {guest.pax_in} pax, jadi tidak bisa dihapus. Batalkan check-in-nya dulu kalau
+              salah input.
+            </p>
+          )}
           {serverError && (
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
               {serverError}
@@ -170,11 +178,6 @@ export function GuestForm({
                 <b>{guest.name}</b> ({guest.pax} pax, kode <span className="font-mono">{guest.code}</span>) akan dihapus.
                 QR undangannya tidak berlaku lagi.
               </p>
-              {guest.pax_in > 0 && (
-                <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-red-800">
-                  Tamu ini sudah check-in {guest.pax_in} pax. Riwayat check-in ikut terhapus dan angka rekap berubah.
-                </p>
-              )}
               <p className="mt-3 text-sm text-muted">Tindakan ini tidak bisa dibatalkan.</p>
             </>
           }

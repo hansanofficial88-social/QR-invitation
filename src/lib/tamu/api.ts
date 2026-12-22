@@ -22,6 +22,9 @@ function friendly(e: { message: string; code?: string }): string {
   if (e.code === "42501" || /row-level security/i.test(e.message)) {
     return "Hanya admin yang boleh mengubah daftar tamu.";
   }
+  if (/TAMU_SUDAH_CHECKIN/.test(e.message)) {
+    return "Tamu ini baru saja check-in, jadi tidak bisa dihapus. Batalkan check-in-nya dulu kalau salah input.";
+  }
   if (/guests_name_not_blank/.test(e.message)) return "Nama wajib diisi.";
   if (/pax/.test(e.message) && e.code === "23514") return "Pax minimal 1.";
   return e.message;
@@ -59,7 +62,10 @@ export async function updateGuest(id: string, g: GuestInput): Promise<void> {
   if (!rows.length) throw new DbError("Tamu tidak ditemukan atau Anda bukan admin.");
 }
 
-/** Hapus tamu. Riwayat check-in ikut terhapus (on delete cascade) dan QR-nya tidak berlaku lagi. */
+/**
+ * Hapus tamu; QR-nya tidak berlaku lagi. Tamu yang sudah check-in ditolak database
+ * (TAMU_SUDAH_CHECKIN, migrasi 0600, keputusan pemilik): batalkan check-in-nya dulu.
+ */
 export async function deleteGuest(id: string): Promise<void> {
   const rows = unwrap(await db().from("guests").delete().eq("id", id).select("id")) as { id: string }[];
   if (!rows.length) throw new DbError("Tamu tidak ditemukan atau Anda bukan admin.");

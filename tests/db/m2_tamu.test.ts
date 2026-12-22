@@ -66,7 +66,7 @@ describe("M2 tamu", () => {
     });
   });
 
-  it("admin edit tanpa mengubah kode, lalu hapus (check-in ikut terhapus)", async () => {
+  it("admin edit tanpa mengubah kode, lalu hapus tamu yang belum check-in (QR tidak berlaku lagi)", async () => {
     await withRole("admin", async (c: Q) => {
       const ev = await firstEventId(c);
       const g = (
@@ -80,13 +80,33 @@ describe("M2 tamu", () => {
         [g.id],
       );
       expect(u.rows[0]).toEqual({ code: g.code, pax: 6 });
-      await c.query("select check_in($1, 2)", [g.code]);
       const d = await c.query("delete from guests where id = $1", [g.id]);
       expect(d.rowCount).toBe(1);
-      const left = await c.query("select count(*)::int n from checkins where guest_id = $1", [g.id]);
-      expect(left.rows[0].n).toBe(0);
       const look = await c.query("select lookup_code($1) as r", [g.code]);
       expect(look.rows[0].r).toBeNull();
+    });
+  });
+
+  it("tamu yang sudah check-in tidak bisa dihapus; setelah check-in dibatalkan boleh dihapus", async () => {
+    await withRole("admin", async (c: Q) => {
+      const ev = await firstEventId(c);
+      const g = (
+        await c.query(
+          "insert into guests (event_id, name, pax) values ($1, '[CONTOH] Uji Hapus Hadir', 4) returning id, code",
+          [ev],
+        )
+      ).rows[0];
+      const ci = (await c.query("select (check_in($1, 2)).id as id", [g.code])).rows[0];
+      await c.query("savepoint s");
+      await expect(c.query("delete from guests where id = $1", [g.id])).rejects.toThrow(/TAMU_SUDAH_CHECKIN/);
+      await c.query("rollback to savepoint s");
+      // Masih utuh beserta check-in-nya
+      const still = await c.query("select pax_in from guest_status where id = $1", [g.id]);
+      expect(still.rows[0].pax_in).toBe(2);
+
+      await c.query("select void_checkin($1)", [ci.id]);
+      const d = await c.query("delete from guests where id = $1", [g.id]);
+      expect(d.rowCount).toBe(1);
     });
   });
 
