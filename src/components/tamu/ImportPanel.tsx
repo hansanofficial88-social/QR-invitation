@@ -136,7 +136,7 @@ export function ImportPanel({
             <p className="text-sm text-zinc-600">
               Kolom: <span className="font-mono">{TEMPLATE_COLUMNS.join(", ")}</span>. Wajib: nama dan pax. Jumlah meja
               bawaan 1. Nomor meja lebih dari satu dipisah koma.{" "}
-              <a href="/tamu-template.csv" download className="underline">
+              <a href="/tamu-template.csv" download className="inline-flex min-h-11 items-center underline">
                 Unduh template
               </a>
             </p>
@@ -188,7 +188,7 @@ export function ImportPanel({
               <p className="text-sm text-zinc-600">Tanpa baris judul: kolom dibaca berurutan sesuai template.</p>
             )}
             {(summary.invalid > 0 || summary.warned > 0) && (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input type="checkbox" checked={onlyProblems} onChange={(e) => setOnlyProblems(e.target.checked)} className="h-5 w-5" />
                 Tampilkan hanya baris bermasalah
               </label>

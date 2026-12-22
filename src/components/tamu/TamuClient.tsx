@@ -190,7 +190,7 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
           <div className="flex items-center justify-between text-sm text-zinc-600">
             <span data-testid="tamu-filtered">{shown.length} cocok</span>
             <button
-              className="underline"
+              className="inline-flex min-h-11 items-center underline"
               onClick={() => setFilter({ q: "", status: "semua", category: "semua", table: "semua" })}
             >
               Hapus filter
@@ -202,7 +202,7 @@ export default function TamuClient({ isAdmin }: { isAdmin: boolean }) {
       {loadError && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
           Gagal memuat tamu: {loadError}{" "}
-          <button className="underline" onClick={() => void load()}>
+          <button className="inline-flex min-h-11 items-center underline" onClick={() => void load()}>
             Coba lagi
           </button>
         </p>
