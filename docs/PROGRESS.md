@@ -121,7 +121,7 @@ Pemeriksaan ulang ("apa yang kurang"), diperbaiki di f6abe90:
 Sisa untuk menutup M5:
 1. Buka CSV hasil ekspor di Excel sungguhan (Excel tidak terpasang di mesin pengembangan). Kalau Excel Anda berbahasa Inggris, pilih format "koma" sebelum ekspor.
 2. Coba di dua HP sungguhan: buka Rekap, scan di HP lain, lihat angka berubah. Uji otomatisnya sudah lolos, tapi uji di browser belum dilakukan.
-3. `npm run build` saat mesin tidak dipakai sesi lain.
+3. ~~`npm run build`~~: **lolos** (22 Des, 56 detik, Turbopack, TypeScript bersih). Semua 9 route ter-build; `/` dan `/pengaturan` dinamis.
 
 Catatan kecil yang tidak diubah:
 - Tabel `events` tidak ada di publication realtime. Nama acara di dashboard baru berubah saat ada perubahan tamu/check-in berikutnya atau saat halaman dibuka ulang.
