@@ -87,3 +87,27 @@ Sisa untuk menutup M6:
 2. Cek tampilan 360px di /scan, /tamu, /, /pengaturan, /login (DevTools mode HP), dan cek manifest di Lighthouse/Application.
 3. Cek ulang langkah login di PANDUAN-PANITIA.md dengan halaman /login M1 yang sudah jadi.
 4. Tutup PROGRESS dengan daftar langkah sebelum hari H.
+
+## M3: Kode dan kartu QR + lembar cetak (sesi M3, berjalan paralel)
+Status: kode selesai dan dites (commit 7eb45a0). Uji ujung ke ujung di aplikasi **menunggu M1** (Supabase lokal, login) dan **uji scan dengan HP sungguhan** belum dilakukan.
+
+Sudah ada:
+- `src/lib/qr/payload.ts`: isi QR hanya `CHK:<KODE>` (huruf besar, alfabet sama dengan constraint `guests.code`), ECC M. `QR_PREFIX` juga dipakai scanner M4.
+- `src/lib/qr/card.ts`: renderer kartu 3:4 tanpa DOM (dipakai di browser dan di test). Isinya: nama acara (dari `events.name`), tanggal · lokasi, QR, nama tamu, "8 PAX · Meja A3, A4", kode, dan instruksi (`events.card_text`, dengan teks bawaan). Semua teks diukur dulu, lalu QR mengisi sisa ruang (maks. 64% lebar). Teks panjang dikecilkan sampai 2 baris lalu dipotong dengan elipsis, jadi tidak pernah menimpa QR.
+- `src/components/qr/KartuQrActions.tsx`: tombol "Unduh kartu" (PNG 1200×1600) dan "Bagikan ke WA" (`wa.me/<nomor>?text=` berisi teks undangan dan kode; tanpa nomor: `wa.me/?text=`, lalu kontak dipilih di WA). Sudah dipasang M2 di lembar edit tamu.
+- `/tamu/cetak` (`src/app/tamu/cetak`, `src/components/qr/CetakClient.tsx`, `src/lib/qr/sheet.ts`): A4 tegak, 3 × 4 = 12 kartu 52,5 × 70 mm (≈300 dpi) per halaman, garis potong putus-putus per kartu, nav tidak ikut tercetak. Tanpa parameter: semua tamu non-walk-in, urut nama. `?sel=1` membaca id dari sessionStorage (dipakai M2 untuk hasil filter); `?ids=` juga diterima.
+- Test `src/lib/qr/qr.test.ts` (19): format isi QR, teks kartu, normalisasi nomor WA, dan **kartu PNG dirender dengan @napi-rs/canvas lalu di-decode dengan jsQR** pada ukuran unduhan 1200 px, ukuran cetak 620 px, versi diperkecil 4× (mirip foto dari jauh), dan versi dengan teks sangat panjang. Semuanya terbaca `CHK:<KODE>` tanpa data pribadi.
+- Cek lembar cetak: HTML dengan CSS cetak yang sama dicetak ke PDF lewat Chrome headless (14 kartu contoh → 2 halaman). Halaman penuh berisi 12 kartu rapi, halaman terakhir hanya memiliki garis potong di sekitar kartu yang ada.
+
+Keputusan M3:
+- Kartu netral hitam-putih (pertanyaan terbuka "logo dan warna brand": dijawab pemilik **netral dulu**).
+- Tanpa nomor meja, kartu menulis "8 PAX · 2 meja" (atau "8 PAX" bila 0 meja).
+- Nomor WA untuk wa.me: `08…`/`8…` → `628…`, `+62…`/`62…` tetap, nomor asing dengan `+` dipertahankan.
+- Lembar cetak memakai PNG dari renderer yang sama (satu desain untuk unduhan dan cetak), bukan HTML terpisah.
+- Tanpa migrasi; kode undangan dibuat oleh `gen_guest_code()` (M4).
+
+Sisa untuk menutup M3 (setelah M1 siap):
+1. Login sebagai admin, buka /tamu, lalu unduh kartu satu tamu contoh dan **scan dari HP lain** (kamera bawaan atau /scan). Hasilnya harus `CHK:<KODE>`.
+2. Buka /tamu/cetak dengan 100 tamu contoh, Cetak → A4, skala 100%, lalu periksa pratinjau, ukuran 5,25 × 7 cm, dan hasil cetak kertas bisa di-scan.
+3. Tekan "Bagikan ke WA" di HP, untuk tamu dengan nomor dan tanpa nomor.
+4. Typecheck/lint seluruh repo saat ini gagal hanya di file sesi lain (layout/login/`database.types`, tests/db `pg`, aturan react-hooks di scan). File M3 bersih.
