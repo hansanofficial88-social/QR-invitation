@@ -143,7 +143,7 @@ Sisa untuk menutup M6:
 4. Tutup PROGRESS dengan daftar langkah sebelum hari H.
 
 ## M3: Kode dan kartu QR + lembar cetak (sesi M3, berjalan paralel)
-Status: kode selesai dan dites (commit 7eb45a0). Uji ujung ke ujung di aplikasi **menunggu M1** (Supabase lokal, login) dan **uji scan dengan HP sungguhan** belum dilakukan.
+Status: **selesai di lingkungan lokal**, termasuk uji ujung ke ujung di aplikasi. Yang tersisa hanya uji manual dengan HP dan printer sungguhan (lihat "Sisa").
 
 Sudah ada:
 - `src/lib/qr/payload.ts`: isi QR hanya `CHK:<KODE>` (huruf besar, alfabet sama dengan constraint `guests.code`), ECC M. `QR_PREFIX` juga dipakai scanner M4.
@@ -160,8 +160,14 @@ Keputusan M3:
 - Lembar cetak memakai PNG dari renderer yang sama (satu desain untuk unduhan dan cetak), bukan HTML terpisah.
 - Tanpa migrasi; kode undangan dibuat oleh `gen_guest_code()` (M4).
 
-Sisa untuk menutup M3 (setelah M1 siap):
-1. Login sebagai admin, buka /tamu, lalu unduh kartu satu tamu contoh dan **scan dari HP lain** (kamera bawaan atau /scan). Hasilnya harus `CHK:<KODE>`.
-2. Buka /tamu/cetak dengan 100 tamu contoh, Cetak → A4, skala 100%, lalu periksa pratinjau, ukuran 5,25 × 7 cm, dan hasil cetak kertas bisa di-scan.
-3. Tekan "Bagikan ke WA" di HP, untuk tamu dengan nomor dan tanpa nomor.
-4. Typecheck/lint seluruh repo saat ini gagal hanya di file sesi lain (layout/login/`database.types`, tests/db `pg`, aturan react-hooks di scan). File M3 bersih.
+Uji ujung ke ujung (22 Des 2026, server dev bersama + Supabase lokal, 101 tamu contoh dari impor M2):
+- Skrip CDP di Chrome headless: login admin@contoh.test (OTP dari Mailpit) → /tamu → buka tamu → "Unduh kartu" → PNG 1200×1600 terunduh. PNG itu di-decode jsQR menjadi `CHK:3K6JDJ`, sama dengan `guests.code` di database, dan tetap terbaca setelah diperkecil ke 300×400.
+- Kartu memakai nama acara dan teks instruksi dari tabel `events` (pengaturan acara).
+- "Bagikan ke WA" untuk tamu tanpa nomor: `wa.me/?text=…` berisi undangan, kode, dan pax/meja. Tamu dengan nomor dicakup test unit (`wa.me/62…`).
+- /tamu/cetak: 101 kartu → 9 halaman A4 (12 × 8 + 5), PDF dari Chrome rapi, garis potong benar, nav tidak ikut tercetak, tanpa error konsol.
+
+Sisa (manual, butuh perangkat sungguhan):
+1. Scan kartu yang diunduh dengan HP lain (kamera bawaan atau /scan).
+2. Cetak /tamu/cetak di printer sungguhan (A4, skala 100%), ukur kartu 5,25 × 7 cm, lalu scan hasil cetakannya.
+3. Tekan "Bagikan ke WA" di HP untuk tamu yang punya nomor.
+
