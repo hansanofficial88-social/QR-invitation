@@ -7,10 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "vitest run -c vitest.db.config.ts",
+    "test:db": "vitest run -c vitest.db.config.mts",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "seed:tamu": "node scripts/seed-tamu-contoh.mjs",
     "gladi": "node scripts/gladi/simulasi.mjs"
@@ -27,14 +27,17 @@
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "pg": "^8.23.1",
     "supabase": "^3.7.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

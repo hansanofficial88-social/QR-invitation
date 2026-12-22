@@ -91,10 +91,13 @@ describe("M1: RLS tulis", () => {
   });
 
   it("panitia tidak bisa menambah, mengubah, atau menghapus tamu langsung", async () => {
+    // Tiap percobaan di transaksi sendiri: galat membatalkan sisa transaksi.
     await withRole("panitia", async (db) => {
       expect(await pgErrorCode(db.query(insertGuest, [EVENT_ID]))).toBe("42501");
-      const upd = await db.query("update events set name = 'x' where id = $1", [EVENT_ID]);
-      expect(upd.rowCount).toBe(0);
+    });
+    await withRole("panitia", async (db) => {
+      expect((await db.query("update events set name = 'x' where id = $1", [EVENT_ID])).rowCount).toBe(0);
+      expect((await db.query("delete from guests")).rowCount).toBe(0);
     });
   });
 
