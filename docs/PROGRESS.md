@@ -140,7 +140,7 @@ Hasil akhir (diulang setelah semua sesi memperbaiki temuan, DB lokal sedang sepi
 | `npm test` | 89/89 lolos |
 | `npm run test:db` | 64/64 lolos (5 file, termasuk `m6_keamanan` 21 test) |
 | `npm run gladi` | **bersih**: 30 check-in dari 2 HP, 0 dobel, rekap kedua HP sama (62 orang), p95 189 ms, terlama 264 ms |
-| Cek tampilan 360px (`scripts/m6/cek-tampilan.mjs`) | `/login`, `/scan`, `/tamu`, `/`, `/pengaturan` lolos untuk admin & panitia, terang & gelap. `/tamu/cetak`: tidak bisa digeser lagi; tersisa 1 temuan kontras di mode gelap (lihat bawah) |
+| Cek tampilan 360px (`scripts/m6/cek-tampilan.mjs`) | **22/22 lolos**: `/login`, `/scan`, `/tamu`, `/`, `/pengaturan`, `/tamu/cetak` untuk admin & panitia, mode terang & gelap (tanpa geser samping, target ≥ 44 px, kontras AA) |
 | PWA | `/manifest.webmanifest` dan 4 ikon bisa diambil tanpa login; meta `theme-color`, `apple-touch-icon`, `apple-mobile-web-app-*`, `viewport-fit=cover` ada |
 
 Yang dibuat M6:
@@ -152,11 +152,10 @@ Yang dibuat M6:
 
 Audit keamanan:
 - Lolos: tidak ada secret/service role di `src/`; `.env*` di-ignore (kecuali `.env.example`); isi QR hanya `CHK:<KODE>`; client tidak pernah menulis `checkins` langsung; tidak ada `dangerouslySetInnerHTML`; server action pengaturan cek peran admin; ekspor CSV tanpa No. WA; email bukan panitia ditolak saat login.
-- Sudah diperbaiki sesi pemilik: hak TRUNCATE dicabut (M1); kontras tombol /scan (M4); warna aksen `#ff4a1c` → `#cc3a10` (M1); nama tamu tak terbaca di mode gelap /tamu (M2); tombol < 44 px (M2, M3, M5); /tamu/cetak bisa digeser di HP (M3).
+- Sudah diperbaiki sesi pemilik: hak TRUNCATE dicabut (M1); kontras tombol /scan (M4); warna aksen `#ff4a1c` → `#cc3a10` (M1); nama tamu tak terbaca di mode gelap /tamu (M2); tombol < 44 px (M2, M3, M5); /tamu/cetak bisa digeser di HP dan kontras mode gelapnya (M3); tombol "Bagikan ke WA" `#128c3e` → `#0f7a35` (M3).
 - Catatan, bukan celah: panitia bisa membatalkan check-in siapa pun lewat `void_checkin` (UI hanya menawarkan check-in terakhir dari HP sendiri; `voided_by` tercatat). Panitia bisa membaca No. WA lewat tabel `guests`. `gen_guest_code` sedikit bias (256 mod 31), dampaknya bisa diabaikan.
 
 Masih terbuka (kecil):
-- /tamu/cetak mode gelap: teks petunjuk cetak 2.47:1 dan tombol "Cetak" hitam di latar gelap. Sudah dilaporkan ke M3.
 - Scan pertama tiap HP setelah login bisa 2–3 detik saat mesin sibuk (permintaan pertama sesi baru); berikutnya < 0,5 detik. Query `lookup_code` sendiri 2 ms (pakai index). Solusinya scan pemanasan, lihat daftar hari H.
 - `npm run test:db` dari beberapa sesi bersamaan bisa timeout; saat sepi selalu lolos.
 
