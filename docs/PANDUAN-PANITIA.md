@@ -5,8 +5,9 @@ Panduan singkat untuk panitia yang berjaga di pintu masuk. Cukup dibaca 1 menit.
 ## Sebelum acara mulai
 
 1. Buka alamat aplikasi di HP (Chrome untuk Android, Safari untuk iPhone).
-2. Masuk: ketik email Anda, tekan kirim, lalu masukkan **kode 6 angka** dari email.
-   Kalau muncul "Akun ini belum terdaftar sebagai panitia", minta admin menambahkan email Anda.
+2. Masuk: isi **Email panitia**, tekan **Kirim kode masuk**, buka email Anda, lalu ketik
+   **kode 6 angka** dari email itu dan tekan **Masuk**. Kode berlaku 1 jam.
+   Kalau muncul "Email ini belum terdaftar sebagai panitia", minta admin menambahkan email Anda.
 3. Pasang di layar utama supaya mudah dibuka:
    - **Android (Chrome)**: menu ⋮ → **Tambahkan ke layar utama** (atau **Instal aplikasi**).
    - **iPhone (Safari)**: tombol Bagikan → **Tambah ke Layar Utama**.
@@ -66,6 +67,8 @@ Check-in yang lebih lama, atau yang dicatat HP lain, minta admin untuk membatalk
 |---|---|
 | Muncul "Gagal terhubung ke server" | Cek sinyal atau Wi-Fi, lalu tekan **Coba lagi**. Data tidak akan tercatat dobel |
 | Muncul "Sesi login habis" | Masuk lagi dengan email dan kode 6 angka |
+| Muncul "Kode salah atau sudah kedaluwarsa" | Minta kode baru, lalu pakai kode dari email **terbaru** |
+| Muncul "Terlalu sering meminta kode" | Tunggu sebentar, lalu coba lagi. Cek juga folder spam |
 | Kamera hitam | Tutup aplikasi lain yang memakai kamera, lalu tekan **Nyalakan kamera** lagi. Cek izin kamera di pengaturan browser |
 | Tamu bilang sudah diundang tapi kodenya tidak dikenal | Cari namanya di menu **Tamu**, atau hubungi admin |
 | Tamu datang lebih banyak dari jatah | Panggil admin. Hanya admin yang bisa mencatat kelebihan orang |
