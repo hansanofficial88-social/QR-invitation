@@ -51,7 +51,7 @@ function StatCard({ label, value, total, sub }: { label: string; value: number; 
       <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="mt-1 text-3xl font-bold tabular-nums" data-testid={`stat-${label}`}>
         {value}
-        {total !== undefined && <span className="text-xl font-semibold text-zinc-500"> / {total}</span>}
+        {total !== undefined && <span className="text-xl font-semibold text-zinc-500 dark:text-zinc-400"> / {total}</span>}
       </p>
       {total !== undefined && (
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden>
@@ -68,7 +68,7 @@ function Summary({ title, children }: { title: string; children: React.ReactNode
     <details className="group rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold">
         {title}
-        <span className="text-zinc-500 transition-transform group-open:rotate-180" aria-hidden>▾</span>
+        <span className="text-zinc-500 dark:text-zinc-400 transition-transform group-open:rotate-180" aria-hidden>▾</span>
       </summary>
       <div className="overflow-x-auto border-t border-zinc-200 dark:border-zinc-800">{children}</div>
     </details>
@@ -187,7 +187,7 @@ export default function RekapDashboard() {
               {byCategory.map((c) => (
                 <tr key={c.key} className="border-t border-zinc-100 dark:border-zinc-800">
                   <td className={td}>
-                    <button type="button" className="inline-flex min-h-11 items-center text-left underline-offset-2 hover:underline" onClick={() => set({ category: c.key })}>
+                    <button type="button" className="inline-flex min-h-11 min-w-11 items-center text-left underline-offset-2 hover:underline" onClick={() => set({ category: c.key })}>
                       {c.key}
                     </button>
                   </td>
@@ -199,7 +199,7 @@ export default function RekapDashboard() {
                 </tr>
               ))}
               {byCategory.length === 0 && (
-                <tr><td colSpan={3} className="px-3 py-4 text-zinc-500">Belum ada data.</td></tr>
+                <tr><td colSpan={3} className="px-3 py-4 text-zinc-500 dark:text-zinc-400">Belum ada data.</td></tr>
               )}
             </tbody>
           </table>
@@ -218,7 +218,7 @@ export default function RekapDashboard() {
               {byTable.map((t) => (
                 <tr key={t.key} className="border-t border-zinc-100 align-top dark:border-zinc-800">
                   <td className={td}>
-                    <button type="button" className="flex min-h-11 items-center gap-2 underline-offset-2 hover:underline" onClick={() => set({ table: t.key })}>
+                    <button type="button" className="flex min-h-11 min-w-11 items-center gap-2 underline-offset-2 hover:underline" onClick={() => set({ table: t.key })}>
                       <span className={`h-2.5 w-2.5 rounded-full ${t.filled ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-600"}`} aria-hidden />
                       {t.key}
                       <span className="sr-only">{t.filled ? "terisi" : "kosong"}</span>
@@ -232,11 +232,11 @@ export default function RekapDashboard() {
                 </tr>
               ))}
               {byTable.length === 0 && (
-                <tr><td colSpan={3} className="px-3 py-4 text-zinc-500">Belum ada data.</td></tr>
+                <tr><td colSpan={3} className="px-3 py-4 text-zinc-500 dark:text-zinc-400">Belum ada data.</td></tr>
               )}
             </tbody>
           </table>
-          <p className="px-3 py-2 text-xs text-zinc-500">Reservasi dengan beberapa meja dihitung di setiap mejanya.</p>
+          <p className="px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400">Reservasi dengan beberapa meja dihitung di setiap mejanya.</p>
         </Summary>
       </div>
 
@@ -284,7 +284,7 @@ export default function RekapDashboard() {
             {filtered && (
               <button
                 type="button"
-                className="ml-2 inline-flex min-h-11 items-center font-medium text-sky-700 underline dark:text-sky-400"
+                className="ml-2 inline-flex min-h-11 min-w-11 items-center font-medium text-sky-700 underline dark:text-sky-400"
                 onClick={() => set({ q: "", status: "semua", category: "semua", table: "semua" })}
               >
                 Hapus filter
@@ -325,7 +325,7 @@ export default function RekapDashboard() {
               [",", "Excel Inggris / Sheets (koma)"],
             ]}
           />
-          {filtered && <p className="w-full text-xs text-zinc-500">Ekspor hanya berisi baris yang sedang tampil (sesuai filter).</p>}
+          {filtered && <p className="w-full text-xs text-zinc-500 dark:text-zinc-400">Ekspor hanya berisi baris yang sedang tampil (sesuai filter).</p>}
         </div>
 
         {/* HP: daftar kartu */}

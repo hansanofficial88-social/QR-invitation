@@ -97,7 +97,7 @@ export default function PengaturanForm({
       <aside aria-label="Pratinjau kartu QR" className="lg:w-72">
         <p className="mb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">Pratinjau kartu</p>
         <CardPreview event={previewEvent} />
-        <p className="mt-2 text-xs text-zinc-500">
+        <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
           Digambar dengan pembuat kartu yang sama seperti unduhan dan lembar cetak, memakai tamu contoh. QR-nya tidak berlaku.
         </p>
       </aside>
@@ -117,7 +117,7 @@ function Field({
         {required && <span className="text-red-700 dark:text-red-400"> *</span>}
       </label>
       {children}
-      {hint && <p id={`${id}-hint`} className="text-xs text-zinc-500">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="text-xs text-zinc-500 dark:text-zinc-400">{hint}</p>}
       {error && <p id={`${id}-err`} className="text-sm text-red-700 dark:text-red-400">{error}</p>}
     </div>
   );
