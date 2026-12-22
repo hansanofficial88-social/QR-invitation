@@ -81,7 +81,7 @@ Hasil verifikasi (22 Des 2026):
   - Tambah lewat form: kode 6 karakter dibuat otomatis, kategori "vip" diseragamkan jadi VIP.
 - Bug yang ditemukan saat uji dan diperbaiki: form ditutup sebelum daftar selesai dimuat ulang, jadi daftar sesaat masih menampilkan data lama. Sekarang daftar dimuat ulang dulu, dan jawaban muat yang sudah usang diabaikan.
 - Temuan M6 diperbaiki: /tamu memakai token warna tema (ikut mode gelap; sebelumnya nama tamu 1.14:1 di HP bertema gelap), target sentuh minimal 44px, dan baris tombol/filter muat di layar 360px. `scripts/m6/cek-tampilan.mjs`: /tamu lolos untuk admin dan panitia, terang dan gelap.
-- Larangan hapus tamu hadir (0600, 22 Des): test DB 6/6 lolos, typecheck dan lint bersih. Tampilan UI-nya belum diuji di browser karena server dev bersama sudah dimatikan (memori mesin); perubahannya kecil (tombol disembunyikan + pesan).
+- Larangan hapus tamu hadir (0600, 22 Des): test DB 6/6 lolos, typecheck dan lint bersih. Tampilan UI sudah dicek di browser (360 px, admin): tamu sementara "[CONTOH] Uji Hadir M2 (sementara)" dibuat, di-check-in 2 pax lewat `check_in`, lalu form edit-nya dibuka. Tombol Hapus tidak muncul dan pesan "Tamu ini sudah check-in 2 pax, jadi tidak bisa dihapus..." tampil. Setelah itu check-in dibatalkan dengan `void_checkin` dan tamu sementara dihapus (sisa 0).
 - Isi DB lokal setelah uji: 100 tamu [CONTOH] (99 dari impor + "[CONTOH] Tamu Manual M2"), semuanya belum check-in. Dipakai M3 untuk uji kartu.
 
 Cara menguji ulang:
