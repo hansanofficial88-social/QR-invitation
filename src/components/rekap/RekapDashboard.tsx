@@ -383,7 +383,11 @@ export default function RekapDashboard() {
 
         {visible.length === 0 && (
           <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-            {all.length === 0 ? "Belum ada tamu. Tambahkan di menu Tamu." : "Tidak ada yang cocok dengan pencarian atau filter."}
+            {!event
+              ? "Acara belum diatur. Admin bisa mengisinya di menu Pengaturan."
+              : all.length === 0
+                ? "Belum ada tamu. Tambahkan di menu Tamu."
+                : "Tidak ada yang cocok dengan pencarian atau filter."}
           </p>
         )}
         {visible.length > limit && (

@@ -42,10 +42,3 @@ export function parseSettings(
   };
 }
 
-/** "Kamis, 31 Desember 2026" */
-export function formatEventDate(iso: string | null): string {
-  if (!iso || !isValidDate(iso)) return "";
-  return new Intl.DateTimeFormat("id-ID", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).format(new Date(`${iso}T00:00:00Z`));
-}

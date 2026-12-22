@@ -1,6 +1,8 @@
 "use client";
-import { useActionState, useState } from "react";
-import { formatEventDate, LIMITS, type EventSettings } from "@/lib/pengaturan";
+import { useActionState, useMemo, useState } from "react";
+import { LIMITS, type EventSettings } from "@/lib/pengaturan";
+import { DEFAULT_CARD_TEXT } from "@/lib/qr/format";
+import CardPreview from "./CardPreview";
 import { saveSettings, type SaveState } from "./actions";
 
 const input =
@@ -19,6 +21,10 @@ export default function PengaturanForm({
   // Pratinjau kartu ikut berubah saat mengetik.
   const [draft, setDraft] = useState(initial);
   const err = state.errors ?? {};
+  const previewEvent = useMemo(
+    () => ({ name: draft.name, event_date: draft.event_date || null, venue: draft.venue, card_text: draft.card_text }),
+    [draft],
+  );
   const on = (k: keyof EventSettings) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setDraft((d) => ({ ...d, [k]: e.target.value }));
 
@@ -65,7 +71,7 @@ export default function PengaturanForm({
             <textarea
               id="card_text" name="card_text" rows={3} maxLength={LIMITS.card_text}
               className={`${input} py-2`} value={draft.card_text ?? ""} onChange={on("card_text")}
-              placeholder="Tunjukkan QR ini di pintu masuk."
+              placeholder={`Kosongkan untuk memakai teks bawaan: "${DEFAULT_CARD_TEXT}"`}
               aria-invalid={!!err.card_text} aria-describedby={`card_text-hint${err.card_text ? " card_text-err" : ""}`}
             />
           </Field>
@@ -88,23 +94,12 @@ export default function PengaturanForm({
         </p>
       </form>
 
-      <aside aria-label="Pratinjau teks kartu" className="lg:w-72">
-        <p className="mb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">Pratinjau teks kartu</p>
-        <div className="mx-auto flex aspect-[3/4] w-56 flex-col items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 text-center text-zinc-900 shadow-sm">
-          <div>
-            <p className="text-sm font-bold leading-tight">{draft.name || "Nama acara"}</p>
-            <p className="mt-0.5 text-[11px] text-zinc-600">
-              {[formatEventDate(draft.event_date), draft.venue].filter(Boolean).join(" · ")}
-            </p>
-          </div>
-          <div className="grid h-24 w-24 place-items-center rounded-lg border-2 border-dashed border-zinc-300 text-[10px] text-zinc-500">QR</div>
-          <div>
-            <p className="text-sm font-semibold">Nama Tamu (contoh)</p>
-            <p className="text-[11px] text-zinc-600">8 PAX · Meja A3, A4</p>
-            <p className="mt-1 whitespace-pre-line text-[10px] leading-snug text-zinc-600">{draft.card_text}</p>
-          </div>
-        </div>
-        <p className="mt-2 text-xs text-zinc-500">Hanya gambaran. Kartu sebenarnya dibuat di menu Tamu.</p>
+      <aside aria-label="Pratinjau kartu QR" className="lg:w-72">
+        <p className="mb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">Pratinjau kartu</p>
+        <CardPreview event={previewEvent} />
+        <p className="mt-2 text-xs text-zinc-500">
+          Digambar dengan pembuat kartu yang sama seperti unduhan dan lembar cetak, memakai tamu contoh. QR-nya tidak berlaku.
+        </p>
       </aside>
     </div>
   );

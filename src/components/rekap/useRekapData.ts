@@ -23,12 +23,13 @@ export type EventInfo = {
 
 export type LiveState = "connecting" | "live" | "offline";
 
-async function fetchAllGuestStatus(sb: SupabaseClient): Promise<GuestStatusRow[]> {
+async function fetchAllGuestStatus(sb: SupabaseClient, eventId: string): Promise<GuestStatusRow[]> {
   const rows: GuestStatusRow[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await sb
       .from("guest_status")
       .select("*")
+      .eq("event_id", eventId)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
       .range(from, from + PAGE - 1);
@@ -61,12 +62,18 @@ export function useRekapData() {
     try {
       do {
         again.current = false;
-        const [list, ev] = await Promise.all([
-          fetchAllGuestStatus(sb),
-          sb.from("events").select("id,name,event_date,venue,card_text").order("created_at").limit(1).maybeSingle(),
-        ]);
-        setRows(list);
-        if (!ev.error) setEvent((ev.data as EventInfo | null) ?? null);
+        // v1: satu instalasi = satu acara (acara pertama, sama seperti /pengaturan dan walk_in).
+        // Rekap hanya menghitung tamu acara itu supaya data acara lain tidak tercampur.
+        const ev = await sb
+          .from("events")
+          .select("id,name,event_date,venue,card_text")
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        if (ev.error) throw new Error(ev.error.message);
+        const current = (ev.data as EventInfo | null) ?? null;
+        setEvent(current);
+        setRows(current ? await fetchAllGuestStatus(sb, current.id) : []);
         setError(null);
         setUpdatedAt(new Date());
       } while (again.current);

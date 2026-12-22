@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatEventDate, LIMITS, parseSettings } from "./pengaturan";
+import { LIMITS, parseSettings } from "./pengaturan";
 
 const fd = (o: Record<string, string>) => {
   const f = new FormData();
@@ -31,9 +31,3 @@ describe("parseSettings", () => {
   });
 });
 
-describe("formatEventDate", () => {
-  it("format Indonesia", () => {
-    expect(formatEventDate("2026-12-31")).toBe("Kamis, 31 Desember 2026");
-    expect(formatEventDate(null)).toBe("");
-  });
-});
