@@ -91,6 +91,11 @@ export function useRekapData() {
       .channel("rekap-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "checkins" }, schedule)
       .on("postgres_changes", { event: "*", schema: "public", table: "guests" }, schedule)
+      // SUBSCRIBED datang sebelum postgres_changes siap; perubahan di celah itu
+      // tidak dikirim. Ambil ulang lagi saat server bilang langganan DB aktif.
+      .on("system", {}, (msg: { extension?: string; status?: string }) => {
+        if (msg?.extension === "postgres_changes" && msg.status === "ok") schedule();
+      })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") {
           setLive("live");

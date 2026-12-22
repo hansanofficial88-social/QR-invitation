@@ -11,6 +11,7 @@
 // Data di sini data CONTOH buatan test, dihapus lagi di afterAll.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
 import { computeTotals, type GuestStatusRow } from "@/lib/rekap";
@@ -18,8 +19,10 @@ import { computeTotals, type GuestStatusRow } from "@/lib/rekap";
 const TARGET_MS = 3000;
 
 function localEnv(): { url: string; anon: string; service: string } {
-  let url = process.env.SUPABASE_URL;
-  let anon = process.env.SUPABASE_ANON_KEY;
+  // .env.local (dibuat M1, tidak di-commit) berisi URL dan key stack lokal.
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+  let url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  let anon = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let service = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anon || !service) {
     const out = execSync("npx supabase status -o env", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
@@ -69,18 +72,26 @@ async function rekapOf(c: SupabaseClient, ids: string[]) {
 }
 
 /** Dashboard tiruan: berlangganan seperti useRekapData, catat kapan angka berubah. */
-function dashboard(c: SupabaseClient, name: string) {
+// Hanya event check-in untuk tamu test yang dihitung: sesi lain bisa sedang
+// menjalankan test DB bersamaan dan ikut memicu event.
+function dashboard(c: SupabaseClient, name: string, guestId: () => string | undefined) {
   let resolveReady!: () => void;
   const ready = new Promise<void>((r) => (resolveReady = r));
   const waiters: Array<(t: number) => void> = [];
   const channel: RealtimeChannel = c
     .channel(`rekap-test-${name}-${randomUUID()}`)
-    .on("postgres_changes", { event: "*", schema: "public", table: "checkins" }, () => {
+    .on("postgres_changes", { event: "*", schema: "public", table: "checkins" }, (p) => {
+      const row = (p.new ?? {}) as { guest_id?: string };
+      if (row.guest_id !== guestId()) return;
       const t = performance.now();
       waiters.splice(0).forEach((w) => w(t));
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "guests" }, () => {})
-    .subscribe((s) => s === "SUBSCRIBED" && resolveReady());
+    // SUBSCRIBED datang sebelum postgres_changes siap; tunggu konfirmasi server.
+    .on("system", {}, (m: { extension?: string; status?: string }) => {
+      if (m?.extension === "postgres_changes" && m.status === "ok") resolveReady();
+    })
+    .subscribe();
   return {
     ready,
     channel,
@@ -118,12 +129,11 @@ afterAll(async () => {
 
 describe("rekap realtime M5", () => {
   it(`dua dashboard menampilkan angka yang sama < ${TARGET_MS} ms setelah scan`, async () => {
-    const [tabA, tabB, scanner, admin] = await Promise.all([
-      staffClient("panitia"),
-      staffClient("panitia"),
-      staffClient("panitia"),
-      staffClient("admin"),
-    ]);
+    // Berurutan: layanan auth lokal bisa menolak banyak pembuatan user sekaligus.
+    const tabA = await staffClient("panitia");
+    const tabB = await staffClient("panitia");
+    const scanner = await staffClient("panitia");
+    const admin = await staffClient("admin");
 
     // Tamu contoh dibuat admin lewat RLS (bukan service role) supaya jalur izin ikut teruji.
     const code = `M5${randomUUID().replace(/[^0-9]/g, "").slice(0, 4)}`.replace(/[01]/g, "7");
@@ -135,11 +145,10 @@ describe("rekap realtime M5", () => {
     if (g.error) throw g.error;
     guestIds.push(g.data.id);
 
-    const a = dashboard(tabA, "A");
-    const b = dashboard(tabB, "B");
+    const gid = () => guestIds[0];
+    const a = dashboard(tabA, "A", gid);
+    const b = dashboard(tabB, "B", gid);
     await Promise.all([a.ready, b.ready]);
-    // Beri waktu replikasi realtime mendaftarkan langganan.
-    await new Promise((r) => setTimeout(r, 500));
 
     const before = await rekapOf(tabA, guestIds);
     expect(before.pax.present).toBe(0);
